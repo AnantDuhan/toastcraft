@@ -41,14 +41,15 @@ export class ProfileComponent {
 | --- | --- |
 | `show`, `success`, `error`, `warning`, `info` | Show a toast. Returns its id. |
 | `loading` | Spinner toast that stays until you update or dismiss it |
-| `update(id, options)` | Merge new options into a toast |
-| `replace(id, options)` | Replace a toast's options entirely |
+| `update(id, options)` | Merge new options into a toast. Components and templates inside it keep their state. |
+| `replace(id, options)` | Replace a toast's options entirely, removing any component or template |
 | `dismiss(id?)` | Dismiss one toast, or all of them |
 | `promise(promise, messages)` | Loading, then success or error |
 | `track(messages)` | The same, as an RxJS operator |
 | `component(Type, options)` | Render a component inside a toast |
 | `template(templateRef, options)` | Render an `<ng-template>` inside a toast |
 | `configure(config)` | Change settings at runtime |
+| `active` | Signal of the toasts currently on screen |
 | `events` | Observable of show, update and dismiss events |
 
 Every option from [toastcraft](https://www.npmjs.com/package/toastcraft) works here: `design`, `position`, `duration`, `actions`, `progress`, `icon`, `accent`, `closeOnClick`, `onDismiss` and more.
@@ -63,6 +64,30 @@ this.toast.show('Message deleted', {
   ],
 });
 ```
+
+## React to toasts on screen
+
+`active()` is a signal of the toasts currently on screen, oldest first. It updates on its own as toasts are shown, updated and dismissed, with or without zone.js.
+
+```ts
+export class AppComponent {
+  private toast = inject(ToastService);
+
+  // Hide the floating action button while any toast is visible
+  showFab = computed(() => this.toast.active().length === 0);
+
+  // Count errors that are still on screen
+  errorCount = computed(() => this.toast.active().filter((t) => t.type === 'error').length);
+}
+```
+
+```html
+@if (showFab()) {
+  <button class="fab">New report</button>
+}
+```
+
+Each entry has the toast's `id`, `type`, `title`, `description`, `position` and `design`. Queued toasts (with `overflow: 'queue'`) appear once they're shown, and dismissed toasts are removed right away.
 
 ## Track an Observable
 
@@ -102,7 +127,9 @@ export class InviteToast {
 this.toast.component(InviteToast, { inputs: { name: 'Priya' }, duration: 0 });
 ```
 
-The component is destroyed when the toast is dismissed, so `ngOnDestroy` and `DestroyRef` work as usual.
+`toastRef.update()` changes the toast around the component, such as its type or progress bar, and the component keeps its state. `toastRef.replace()` removes the component and shows a plain toast instead.
+
+The component is destroyed when the toast is dismissed or replaced, so `ngOnDestroy` and `DestroyRef` work as usual.
 
 ## Template toasts
 
@@ -150,7 +177,35 @@ this.http.get(url, { context: new HttpContext().set(SKIP_ERROR_TOAST, true) });
 
 ## Change detection
 
-Toast timers and animations run outside Angular's zone, so they never trigger change detection on their own. Your callbacks (`onClick`, `onDismiss`, action handlers) run inside the zone, so updating component state from them works as normal. In zoneless apps, signals update the view as usual.
+Toast timers and animations run outside Angular's zone, so they never trigger change detection on their own. With zone.js, your callbacks (`onClick`, `onDismiss`, action handlers) run inside the zone, so updating component state from them works as normal.
+
+### Zoneless apps
+
+Zoneless apps (the default from Angular 21) have no zone to run outside of, so the timers simply never trigger change detection.
+
+Callbacks work differently, though. A toast callback updates the view only if it **sets a signal** or calls `markForCheck()`. If it only changes a plain class field, the new value stays hidden until something else refreshes the view, which makes for confusing bugs. That's the normal zoneless rule for any code outside Angular's own templates.
+
+```ts
+export class InboxComponent {
+  private toast = inject(ToastService);
+  restored = signal(0);
+  restoredCount = 0;
+
+  delete() {
+    this.toast.show('Message deleted', {
+      actions: [
+        // ✅ Updates the view: sets a signal
+        { label: 'Undo', onClick: () => this.restored.update((n) => n + 1) },
+
+        // ❌ In a zoneless app the view doesn't refresh until something else triggers a refresh
+        { label: 'Undo (plain field)', onClick: () => this.restoredCount++ },
+      ],
+    });
+  }
+}
+```
+
+Component and template toasts aren't affected. They're attached to the application, so their own `(click)` bindings and signals update as usual. `active()` is a signal too, so it works the same way in both kinds of app.
 
 ## SSR
 

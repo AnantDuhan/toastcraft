@@ -5,6 +5,21 @@ All notable changes to `ngx-toastcraft` are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project follows [Semantic Versioning](https://semver.org/).
 
+## [0.2.0] - 2026-11-29
+
+### Added
+
+- `ToastService.active()`: a signal of the toasts currently on screen, oldest first, with each toast's id, type, title, description, position and design. Use it with `computed()`, for example to hide a floating action button while a toast is visible.
+- `ActiveToast` type export.
+
+### Fixed
+
+- Updating a component or template toast, with `ToastService.update()`, `ToastRef.update()` or `configure()`, no longer destroys and recreates the component. Its state is kept.
+
+### Changed
+
+- Requires `toastcraft` 0.2.0 or newer.
+
 ## [0.1.0] - 2026-11-24
 
 ### Added

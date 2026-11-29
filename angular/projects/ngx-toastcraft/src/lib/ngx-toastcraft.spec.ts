@@ -1,8 +1,9 @@
-import { Component, OnDestroy, TemplateRef, inject, input, viewChild } from '@angular/core';
+import { Component, OnDestroy, TemplateRef, computed, inject, input, viewChild } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { HttpClient, HttpContext, provideHttpClient, withInterceptors } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { Subject, of, throwError } from 'rxjs';
+import { ApplicationRef } from '@angular/core';
 import { SKIP_ERROR_TOAST, ToastRef, ToastService, provideToastcraft, toastcraftHttpErrors } from '../public-api';
 
 const q = (s: string) => document.querySelectorAll<HTMLElement>(s);
@@ -22,6 +23,18 @@ class InviteToast implements OnDestroy {
     this.toastRef.dismiss();
   }
 
+  ngOnDestroy() {
+    destroyed++;
+  }
+}
+
+@Component({
+  selector: 'test-counter-toast',
+  template: `<button class="inc" (click)="count = count + 1">+</button><span class="count">{{ count }}</span>`,
+})
+class CounterToast implements OnDestroy {
+  count = 0;
+  toastRef = inject(ToastRef);
   ngOnDestroy() {
     destroyed++;
   }
@@ -210,5 +223,71 @@ describe('toastcraftHttpErrors()', () => {
     client.get('/z').subscribe({ error: () => {} });
     ctrl.expectOne('/z').flush('', { status: 418, statusText: 'Teapot' });
     expect(titles()).toEqual(['Oops 418']);
+  });
+});
+
+describe('active()', () => {
+  it('lists the toasts on screen and follows updates and dismissals', () => {
+    const toast = setup();
+    expect(toast.active()).toEqual([]);
+    const a = toast.success('Saved', { description: 'All good' });
+    const b = toast.error('Failed');
+    expect(toast.active().map((t) => [t.id, t.type, t.title])).toEqual([[a, 'success', 'Saved'], [b, 'error', 'Failed']]);
+    expect(toast.active()[0]).toMatchObject({ description: 'All good', position: 'top-right', design: 'glass' });
+    toast.update(b, { type: 'warning', title: 'Retrying' });
+    expect(toast.active()[1]).toMatchObject({ id: b, type: 'warning', title: 'Retrying' });
+    toast.dismiss(a);
+    expect(toast.active().map((t) => t.id)).toEqual([b]);
+    toast.dismiss();
+    expect(toast.active()).toEqual([]);
+  });
+
+  it('leaves out queued toasts until they are shown', async () => {
+    const toast = setup(provideToastcraft({ animation: 'none', maxVisible: 1, overflow: 'queue' }));
+    const first = toast.show('first');
+    toast.show('second');
+    expect(toast.active().map((t) => t.title)).toEqual(['first']);
+    toast.dismiss(first);
+    expect(toast.active()).toEqual([]); // removed as soon as it's dismissed
+    await new Promise((resolve) => setTimeout(resolve, 10)); // the queued toast shows after the exit
+    expect(toast.active().map((t) => t.title)).toEqual(['second']);
+  });
+
+  it('works with computed(), e.g. to hide a floating button while toasts are visible', () => {
+    const toast = setup();
+    const showFab = computed(() => toast.active().length === 0);
+    expect(showFab()).toBe(true);
+    const id = toast.info('Hi');
+    expect(showFab()).toBe(false);
+    toast.dismiss(id);
+    expect(showFab()).toBe(true);
+  });
+});
+
+describe('component state across updates', () => {
+  it('keeps the component and its state when the toast is updated', () => {
+    const toast = setup();
+    const id = toast.component(CounterToast, { duration: 0 });
+    const inc = q('.inc')[0];
+    inc.click();
+    inc.click();
+    TestBed.inject(ApplicationRef).tick();
+    expect(q('.count')[0].textContent).toBe('2');
+    toast.update(id, { type: 'success', title: 'Updated' });
+    TestBed.inject(ApplicationRef).tick();
+    expect(q('.inc')[0]).toBe(inc);
+    expect(q('.count')[0].textContent).toBe('2');
+    expect(destroyed).toBe(0);
+    expect(q('.tc-toast')[0].dataset['type']).toBe('success');
+  });
+
+  it('keeps the component when the configuration changes', () => {
+    const toast = setup();
+    toast.component(CounterToast, { duration: 0 });
+    q('.inc')[0].click();
+    toast.configure({ labels: { default: 'Heads up' } });
+    TestBed.inject(ApplicationRef).tick();
+    expect(q('.count')[0].textContent).toBe('1');
+    expect(destroyed).toBe(0);
   });
 });

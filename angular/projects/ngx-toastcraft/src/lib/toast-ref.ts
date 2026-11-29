@@ -31,8 +31,8 @@ export class ToastRef {
   }
 
   /**
-   * Merge new options into the toast. The component or template stays and is re-rendered
-   * (which recreates it, so its local state resets).
+   * Merge new options into the toast, such as a new title or type.
+   * The component or template stays mounted and keeps its state.
    */
   update(options: ToastOptions): void {
     this.ctx.update(options);

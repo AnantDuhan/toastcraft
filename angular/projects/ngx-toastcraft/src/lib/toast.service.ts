@@ -5,21 +5,26 @@ import {
   Injectable,
   Injector,
   NgZone,
+  Signal,
   TemplateRef,
   Type,
   createComponent,
   inject,
+  signal,
 } from '@angular/core';
 import { Observable, type MonoTypeOperatorFunction } from 'rxjs';
 import {
   createToaster,
   type Content,
+  type DesignName,
+  type Position,
   type PromiseMessages,
   type ToastApi,
   type ToasterConfig,
   type ToastEvent,
   type ToastId,
   type ToastOptions,
+  type ToastType,
 } from 'toastcraft';
 import { TOASTCRAFT_CONFIG } from './config';
 import { ToastRef } from './toast-ref';
@@ -39,6 +44,16 @@ export interface TemplateToastOptions<C extends object = object> extends ToastOp
   /** Extra template context. `$implicit` is always the `ToastRef`. */
   context?: C;
   injector?: Injector;
+}
+
+/** A toast that's currently on screen, as listed by `ToastService.active()`. */
+export interface ActiveToast {
+  id: ToastId;
+  type: ToastType;
+  title?: Content;
+  description?: Content;
+  position: Position;
+  design?: DesignName;
 }
 
 /** Context available inside a template toast: `<ng-template #tpl let-toast>`. */
@@ -62,13 +77,48 @@ export class ToastService {
   private readonly envInjector = inject(EnvironmentInjector);
   private readonly api: ToastApi = createToaster(inject(TOASTCRAFT_CONFIG, { optional: true }) ?? {});
 
+  private readonly activeToasts = signal<readonly ActiveToast[]>([]);
+
+  /**
+   * The toasts currently on screen, oldest first. Queued toasts appear once they're shown.
+   *
+   * ```ts
+   * // Hide a floating action button while any toast is visible
+   * showFab = computed(() => this.toast.active().length === 0);
+   * ```
+   */
+  readonly active: Signal<readonly ActiveToast[]> = this.activeToasts.asReadonly();
+
   /** Show, update and dismiss events. Emits inside Angular's zone. */
   readonly events: Observable<ToastEvent> = new Observable<ToastEvent>((subscriber) =>
     this.api.subscribe((event) => this.zone.run(() => subscriber.next(event))),
   );
 
   constructor() {
-    inject(DestroyRef).onDestroy(() => this.api.toaster.destroy());
+    const stopTracking = this.api.subscribe((event) => this.zone.run(() => this.recordActive(event)));
+    inject(DestroyRef).onDestroy(() => {
+      stopTracking();
+      this.api.toaster.destroy();
+    });
+  }
+
+  private recordActive(event: ToastEvent): void {
+    if (event.type === 'dismiss') {
+      this.activeToasts.update((list) => list.filter((t) => t.id !== event.id));
+      return;
+    }
+    const o = event.options;
+    const entry: ActiveToast = {
+      id: event.id,
+      type: o.type ?? 'default',
+      title: o.title,
+      description: o.description,
+      position: o.position!,
+      design: o.design,
+    };
+    this.activeToasts.update((list) =>
+      event.type === 'show' ? [...list, entry] : list.map((t) => (t.id === event.id ? entry : t)),
+    );
   }
 
   show(message: Message, options?: ToastOptions): ToastId {
@@ -100,9 +150,9 @@ export class ToastService {
     this.outside(() => this.api.update(id, this.wrap(options)!));
   }
 
-  /** Replace a toast's options entirely instead of merging. Drops any component or template it was rendering. */
+  /** Replace a toast's options entirely instead of merging. Removes any component or template it was rendering. */
   replace(id: ToastId, options: ToastOptions): void {
-    this.outside(() => this.api.toaster.update(id, this.wrap(options)!, true));
+    this.outside(() => this.api.replace(id, this.wrap(options)!));
   }
 
   /** Dismiss one toast, or every toast when called without an id. */
