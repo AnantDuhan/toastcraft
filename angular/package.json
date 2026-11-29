@@ -22,7 +22,7 @@
     "@angular/platform-browser": "^22.3.0",
     "@angular/router": "^22.3.0",
     "rxjs": "~7.8.0",
-    "toastcraft": "^0.1.4",
+    "toastcraft": "^0.2.0",
     "tslib": "^2.3.0"
   },
   "devDependencies": {
