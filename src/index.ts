@@ -19,6 +19,8 @@ export interface ToastApi {
   custom: (render: NonNullable<ToastOptions['render']>, options?: ToastOptions) => ToastId;
   promise: <T>(promise: Promise<T> | (() => Promise<T>), messages: PromiseMessages<T>, options?: ToastOptions) => Promise<T>;
   update: (id: ToastId, options: ToastOptions) => void;
+  /** Replace a toast's options entirely instead of merging. Drops any custom `render` content. */
+  replace: (id: ToastId, options: ToastOptions) => void;
   dismiss: (id?: ToastId) => void;
   isActive: (id: ToastId) => boolean;
   configure: (config: ToasterConfig) => void;
@@ -41,6 +43,7 @@ export function createToaster(config?: ToasterConfig): ToastApi {
   api.custom = (render, options) => t.show({ ...options, render });
   api.promise = (p, messages, options) => t.promise(p, messages, options);
   api.update = (id, options) => t.update(id, options);
+  api.replace = (id, options) => t.replace(id, options);
   api.dismiss = (id) => t.dismiss(id);
   api.isActive = (id) => t.isActive(id);
   api.configure = (c) => t.configure(c);

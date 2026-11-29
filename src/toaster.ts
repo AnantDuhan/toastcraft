@@ -27,6 +27,10 @@ interface ToastRecord {
   timer?: ReturnType<typeof setTimeout>;
   pauses: Set<string>;
   cleanup?: () => void;
+  /** The render function currently mounted in renderBody, so updates can keep it in place. */
+  renderFn?: ToastOptions['render'];
+  renderBody?: HTMLElement;
+  actionsEl?: HTMLElement;
   ctx: ToastContext;
   suppressClick?: boolean;
 }
@@ -174,6 +178,11 @@ export class Toaster {
     this.emit({ type: 'update', id, options: rec.opts });
   }
 
+  /** Replace a toast's options entirely instead of merging them. Drops any custom `render` content. */
+  replace(id: ToastId, options: ToastOptions): void {
+    this.update(id, options, true);
+  }
+
   dismiss(id?: ToastId): void {
     if (id === undefined) {
       this.queue.forEach((r) => this.records.delete(r.id));
@@ -254,6 +263,7 @@ export class Toaster {
       element: toast,
       dismiss: () => this.dismissRecord(rec, 'programmatic'),
       update: (o) => this.update(id, o),
+      replace: (o) => this.update(id, o, true),
     };
     this.bindToast(rec);
     return rec;
@@ -284,8 +294,15 @@ export class Toaster {
     const o = rec.opts;
     const t = rec.toast;
     const cn = o.classNames ?? {};
-    rec.cleanup?.();
-    rec.cleanup = undefined;
+    // Custom content stays mounted when its render function hasn't changed, so updating the
+    // title, type or any setting doesn't reset a component's state, focus or typed input.
+    const keep = o.render && o.render === rec.renderFn && rec.renderBody ? rec.renderBody : undefined;
+    if (!keep) {
+      rec.cleanup?.();
+      rec.cleanup = undefined;
+      rec.renderFn = undefined;
+      rec.renderBody = undefined;
+    }
 
     t.className = ['tc-toast', o.className, cn.toast].filter(Boolean).join(' ');
     t.removeAttribute('style');
@@ -302,7 +319,11 @@ export class Toaster {
       if (k.startsWith('--')) t.style.setProperty(k, v);
       else (t.style as unknown as Record<string, string>)[k] = v;
     }
-    t.textContent = '';
+    if (keep) {
+      for (const child of [...t.children]) if (child !== keep) child.remove();
+      rec.actionsEl?.remove();
+    } else t.textContent = '';
+    rec.actionsEl = undefined;
 
     // Icon
     const iconSrc = o.icon === undefined ? icons[o.type] : o.icon;
@@ -312,13 +333,23 @@ export class Toaster {
         if (iconSrc.trim().startsWith('<')) icon.innerHTML = iconSrc;
         else icon.textContent = iconSrc; // emoji / text
       } else icon.appendChild(iconSrc);
-      t.appendChild(icon);
+      t.prepend(icon);
     }
 
     // Body
-    const body = this.el('div', 'tc-body', cn.body);
-    t.appendChild(body);
-    if (o.render) {
+    let body: HTMLElement;
+    if (keep) {
+      body = keep;
+      body.className = cn.body ? `tc-body ${cn.body}` : 'tc-body';
+    } else {
+      body = this.el('div', 'tc-body', cn.body);
+      t.appendChild(body);
+    }
+    if (keep) {
+      // Already mounted; nothing to do.
+    } else if (o.render) {
+      rec.renderFn = o.render;
+      rec.renderBody = body;
       const c = o.render(body, rec.ctx);
       if (typeof c === 'function') rec.cleanup = c;
     } else {
@@ -345,6 +376,7 @@ export class Toaster {
         wrap.appendChild(btn);
       }
       body.appendChild(wrap);
+      rec.actionsEl = wrap;
     }
 
     // Close button

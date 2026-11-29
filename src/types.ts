@@ -65,7 +65,10 @@ export interface ToastClassNames {
 export interface ToastContext {
   id: ToastId;
   dismiss: () => void;
+  /** Merge new options into this toast. Custom `render` content stays mounted. */
   update: (options: ToastOptions) => void;
+  /** Replace this toast's options entirely, dropping any custom `render` content. */
+  replace: (options: ToastOptions) => void;
   element: HTMLElement;
 }
 

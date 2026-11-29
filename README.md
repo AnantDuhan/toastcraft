@@ -101,6 +101,24 @@ toast.warning('You are offline', {
 
 Calling the same `id` again updates the existing toast instead of creating another one.
 
+### Custom content, update and replace
+
+```ts
+const id = toast.custom((el, ctx) => {
+  el.innerHTML = '<strong>Priya invited you</strong> <button>Accept</button>';
+  el.querySelector('button')!.onclick = () =>
+    ctx.replace({ type: 'success', title: 'Joined the board', duration: 3000 });
+  return () => {
+    // runs when the content is removed: unmount framework components here
+  };
+});
+
+toast.update(id, { type: 'info' }); // merges options; the custom content stays as it is
+toast.replace(id, { title: 'Done' }); // replaces all options; the custom content is removed
+```
+
+`update()` keeps custom content mounted, including its state, focus and anything typed into it. It's only rendered again if you pass a different `render` function. Use `replace()`, on the toast or on the `ctx` passed to `render`, to turn an interactive toast into a plain one.
+
 ## Configuration
 
 ```ts

@@ -5,14 +5,20 @@ All notable changes to `toastcraft` are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project follows [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [0.2.0] - 2026-11-29
+
+### Added
+
+- `toast.replace(id, options)` replaces a toast's options entirely instead of merging them. It's also available as `ctx.replace()` inside `render`, so custom content can turn its own toast into a plain one.
 
 ### Fixed
 
+- Updating a toast with custom `render` content no longer destroys and re-renders that content. Its state, focus and typed input are kept. The content is only rendered again when a different `render` function is passed.
+- Changing settings with `configure()` no longer re-renders custom content in toasts that are already on screen.
+
+### Development
+
 - The build failed after TypeScript 7 was installed, because TypeScript 7 removed the JavaScript API that tsup uses to generate type definitions. TypeScript is pinned to 6.0 for now. The published files are unchanged.
-
-### Changed
-
 - Updated the `happy-dom` test environment to 21.x to fix a high-severity advisory. It's a development dependency only and doesn't affect the published package.
 
 ## [0.1.4] - 2026-11-23
@@ -102,6 +108,7 @@ and this project follows [Semantic Versioning](https://semver.org/).
 - Reduced-motion support.
 - SSR-safe initialization.
 
+[0.2.0]: https://github.com/AnantDuhan/toastcraft/releases/tag/v0.2.0
 [0.1.4]: https://github.com/AnantDuhan/toastcraft/releases/tag/v0.1.4
 [0.1.3]: https://github.com/AnantDuhan/toastcraft/releases/tag/v0.1.3
 [0.1.2]: https://github.com/AnantDuhan/toastcraft/releases/tag/v0.1.2

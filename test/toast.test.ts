@@ -174,4 +174,76 @@ describe('toastcraft', () => {
       expect(q('.tc-item[data-state="visible"]').length).toBe(0);
     });
   });
+
+  describe('custom content across updates', () => {
+    const mountInput = () => {
+      const calls = { render: 0, cleanup: 0 };
+      const render = (el: HTMLElement) => {
+        calls.render++;
+        el.innerHTML = '<input class="field">';
+        return () => { calls.cleanup++; };
+      };
+      return { calls, render };
+    };
+
+    it('keeps the content, typed input and focus when the toast is updated', () => {
+      const { calls, render } = mountInput();
+      const id = toast.custom(render, { duration: 0 });
+      const input = q('.field')[0] as HTMLInputElement;
+      input.value = 'half-typed';
+      input.focus();
+      toast.update(id, { type: 'success', title: 'Saved' });
+      expect(calls).toEqual({ render: 1, cleanup: 0 });
+      expect(q('.field')[0]).toBe(input);
+      expect(input.value).toBe('half-typed');
+      expect(document.activeElement).toBe(input);
+      expect(q('.tc-toast')[0].dataset.type).toBe('success');
+    });
+
+    it('keeps the content when the global configuration changes', () => {
+      const { calls, render } = mountInput();
+      toast.custom(render, { duration: 0 });
+      toast.configure({ labels: { default: 'Heads up' } });
+      expect(calls).toEqual({ render: 1, cleanup: 0 });
+      expect(q('.field').length).toBe(1);
+    });
+
+    it('does not duplicate actions when a custom toast is updated', () => {
+      const { render } = mountInput();
+      const id = toast.custom(render, { duration: 0, actions: [{ label: 'Undo' }] });
+      toast.update(id, { title: 'x' });
+      toast.update(id, { actions: [{ label: 'Undo' }, { label: 'View' }] });
+      expect([...q('.tc-action')].map((b) => b.textContent)).toEqual(['Undo', 'View']);
+    });
+
+    it('remounts when a different render function is passed', () => {
+      const first = mountInput();
+      const second = mountInput();
+      const id = toast.custom(first.render, { duration: 0 });
+      toast.update(id, { render: second.render });
+      expect(first.calls).toEqual({ render: 1, cleanup: 1 });
+      expect(second.calls).toEqual({ render: 1, cleanup: 0 });
+    });
+
+    it('replace() drops the custom content and shows a plain toast', () => {
+      const { calls, render } = mountInput();
+      const id = toast.custom(render, { duration: 0 });
+      toast.replace(id, { type: 'success', title: 'Joined the board' });
+      expect(calls.cleanup).toBe(1);
+      expect(q('.field').length).toBe(0);
+      expect(q('.tc-title')[0].textContent).toBe('Joined the board');
+    });
+
+    it('lets custom content replace its own toast through the context', () => {
+      toast.custom((el, ctx) => {
+        const btn = document.createElement('button');
+        btn.className = 'accept';
+        btn.onclick = () => ctx.replace({ type: 'success', title: 'Accepted' });
+        el.appendChild(btn);
+      }, { duration: 0 });
+      (q('.accept')[0] as HTMLButtonElement).click();
+      expect(q('.tc-title')[0].textContent).toBe('Accepted');
+      expect(q('.accept').length).toBe(0);
+    });
+  });
 });
