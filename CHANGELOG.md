@@ -5,9 +5,9 @@ All notable changes to `toastcraft` are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project follows [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [0.2.1] - 2026-12-01
 
-### Development
+### Changed
 
 - Build with TypeScript 7.0 and tsdown instead of tsup, which can't generate type definitions with TypeScript 7. The published files keep the same names and exports, and their types work with TypeScript 5.4 and newer. Building the repo now needs Node.js 22.18 or newer.
 
@@ -114,6 +114,7 @@ and this project follows [Semantic Versioning](https://semver.org/).
 - Reduced-motion support.
 - SSR-safe initialization.
 
+[0.2.1]: https://github.com/AnantDuhan/toastcraft/releases/tag/v0.2.1
 [0.2.0]: https://github.com/AnantDuhan/toastcraft/releases/tag/v0.2.0
 [0.1.4]: https://github.com/AnantDuhan/toastcraft/releases/tag/v0.1.4
 [0.1.3]: https://github.com/AnantDuhan/toastcraft/releases/tag/v0.1.3
