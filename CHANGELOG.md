@@ -5,6 +5,12 @@ All notable changes to `toastcraft` are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project follows [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Development
+
+- Build with TypeScript 7.0 and tsdown instead of tsup, which can't generate type definitions with TypeScript 7. The published files keep the same names and exports, and their types work with TypeScript 5.4 and newer. Building the repo now needs Node.js 22.18 or newer.
+
 ## [0.2.0] - 2026-11-29
 
 ### Added

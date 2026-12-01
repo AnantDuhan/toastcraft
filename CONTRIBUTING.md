@@ -16,7 +16,7 @@ If you're new here, look for issues labelled [`good first issue`](https://github
 
 ## Setup
 
-You need Node.js 20 or newer. The repo includes an `.nvmrc`, so `nvm use` picks the right version.
+You need Node.js 22.18 or newer. The repo includes an `.nvmrc`, so `nvm use` picks the right version.
 
 ```bash
 git clone https://github.com/AnantDuhan/toastcraft.git
