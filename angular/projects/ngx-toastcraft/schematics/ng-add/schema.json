@@ -1,0 +1,59 @@
+{
+  "$schema": "http://json-schema.org/schema",
+  "$id": "NgxToastcraftNgAdd",
+  "title": "ngx-toastcraft ng-add",
+  "type": "object",
+  "properties": {
+    "project": {
+      "type": "string",
+      "description": "The application to add ngx-toastcraft to.",
+      "$default": { "$source": "projectName" }
+    },
+    "design": {
+      "type": "string",
+      "description": "Default toast design. Change it any time in provideToastcraft().",
+      "default": "minimal",
+      "enum": ["minimal", "pastel", "glass", "neon", "brutalist", "material", "island", "terminal", "classic", "gradient", "outline", "paper", "neumorphic", "stripe", "editorial"],
+      "x-prompt": {
+        "message": "Which design would you like? Preview them all at https://toastcraft.netlify.app/#angular",
+        "type": "list",
+        "items": [
+          { "value": "minimal", "label": "minimal     Clean card with a soft shadow" },
+          { "value": "glass", "label": "glass       Frosted and translucent" },
+          { "value": "material", "label": "material    Material Design snackbar" },
+          { "value": "pastel", "label": "pastel      Tinted with the type color" },
+          { "value": "stripe", "label": "stripe      Card with a colored edge" },
+          { "value": "outline", "label": "outline     Colored outline" },
+          { "value": "island", "label": "island      Black capsule, iOS style" },
+          { "value": "neon", "label": "neon        Dark with a glowing border" },
+          { "value": "gradient", "label": "gradient    Vivid gradient" },
+          { "value": "brutalist", "label": "brutalist   Thick borders, hard shadow" },
+          { "value": "editorial", "label": "editorial   Serif, print feel" },
+          { "value": "neumorphic", "label": "neumorphic  Soft extruded surface" },
+          { "value": "terminal", "label": "terminal    Terminal window" },
+          { "value": "paper", "label": "paper       Sticky note" },
+          { "value": "classic", "label": "classic     Windows 95 dialog" }
+        ]
+      }
+    },
+    "position": {
+      "type": "string",
+      "description": "Where toasts appear on screen.",
+      "default": "top-right",
+      "enum": ["top-left", "top-center", "top-right", "bottom-left", "bottom-center", "bottom-right"],
+      "x-prompt": {
+        "message": "Where should toasts appear?",
+        "type": "list",
+        "items": [
+          { "value": "top-right", "label": "Top right" },
+          { "value": "top-center", "label": "Top center" },
+          { "value": "top-left", "label": "Top left" },
+          { "value": "bottom-right", "label": "Bottom right" },
+          { "value": "bottom-center", "label": "Bottom center" },
+          { "value": "bottom-left", "label": "Bottom left" }
+        ]
+      }
+    }
+  },
+  "required": []
+}

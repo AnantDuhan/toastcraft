@@ -50,6 +50,7 @@ jobs:
           cache-dependency-path: angular/package-lock.json
       - run: npm ci
       - run: npm run test:lib
-      - run: npm run build:lib
+      - name: Build the library and test the ng add schematic
+        run: npm run test:schematics
       - name: Build the demo app
         run: npx ng build demo

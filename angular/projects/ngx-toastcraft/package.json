@@ -1,6 +1,6 @@
 {
   "name": "ngx-toastcraft",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Angular toast notifications with 15 built-in designs. Service, standalone provider, component and template toasts, RxJS operator and HTTP error interceptor. Powered by toastcraft.",
   "keywords": [
     "angular",
@@ -37,6 +37,13 @@
   },
   "sideEffects": false,
   "exports": {
-    ".": "./src/public-api.ts"
+    ".": "./src/public-api.ts",
+    "./schematics/*": {
+      "default": "./schematics/*.js"
+    }
+  },
+  "schematics": "./schematics/collection.json",
+  "ng-add": {
+    "save": "dependencies"
   }
 }

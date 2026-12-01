@@ -32,7 +32,10 @@
         "test": {
           "builder": "@angular/build:unit-test",
           "options": {
-            "tsConfig": "projects/ngx-toastcraft/tsconfig.spec.json"
+            "tsConfig": "projects/ngx-toastcraft/tsconfig.spec.json",
+            "include": [
+              "src/**/*.spec.ts"
+            ]
           }
         }
       }

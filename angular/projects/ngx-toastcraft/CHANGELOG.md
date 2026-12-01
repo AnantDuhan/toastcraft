@@ -5,6 +5,13 @@ All notable changes to `ngx-toastcraft` are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project follows [Semantic Versioning](https://semver.org/).
 
+## [0.3.0] - 2026-11-29
+
+### Added
+
+- `ng add ngx-toastcraft`: installs the package, asks which design and position you'd like, and adds `provideToastcraft()` to your app. Works with standalone apps (`app.config.ts`) and `NgModule` apps, and does nothing if it's already set up. Options: `--project`, `--design`, `--position`.
+- Tested with real `ng add` runs on Angular 18, 19, 20, 21 and 22.
+
 ## [0.2.0] - 2026-11-29
 
 ### Added

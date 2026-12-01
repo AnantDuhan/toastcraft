@@ -105,10 +105,10 @@ footer{margin-top:72px;padding-top:24px;border-top:1px solid var(--line);color:v
 
   <section>
     <h2><span class="n">1</span>Swap the packages</h2>
-    <p class="sub">Uninstall <span class="nw">ngx-toastr</span> and install <span class="nw">ngx-toastcraft</span>.</p>
+    <p class="sub">Uninstall <span class="nw">ngx-toastr</span> and add <span class="nw">ngx-toastcraft</span>. <code>ng add</code> installs it and adds <code>provideToastcraft()</code> to your app for you.</p>
     <div class="block solo">
 <pre>npm uninstall ngx-toastr
-npm i ngx-toastcraft</pre>
+ng add ngx-toastcraft</pre>
       <button type="button" class="copy">Copy</button>
     </div>
     <h3>Remove the <span class="nw">ngx-toastr</span> stylesheet from <code>angular.json</code></h3>
@@ -122,8 +122,8 @@ npm i ngx-toastcraft</pre>
   </section>
 
   <section>
-    <h2><span class="n">2</span>Swap the provider</h2>
-    <p class="sub">With <code>NgModule</code>s, put <code>provideToastcraft()</code> in the module's <code>providers</code> where <code>ToastrModule.forRoot()</code> was.</p>
+    <h2><span class="n">2</span>Move your options over</h2>
+    <p class="sub">Move the options from <code>provideToastr()</code> into the <code>provideToastcraft()</code> that <code>ng add</code> created, then delete <code>provideToastr()</code>. In <code>NgModule</code> apps, delete <code>ToastrModule.forRoot()</code> instead.</p>
     <div class="pair">
       <div class="block">
         <p class="label">Before</p>

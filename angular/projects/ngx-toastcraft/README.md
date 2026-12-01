@@ -6,11 +6,27 @@ Works with **Angular 18 to 22**, with or without zone.js. No CSS import and no `
 
 **[Try every design in the playground](https://toastcraft.netlify.app/)**
 
+## Setup
+
+```bash
+ng add ngx-toastcraft
+```
+
+That's it. `ng add` installs the package, asks which design and position you'd like, and adds `provideToastcraft()` to your app. It works with standalone apps and with `NgModule` apps.
+
+To choose without the prompts:
+
+```bash
+ng add ngx-toastcraft --design=glass --position=bottom-right
+```
+
+### Manual setup
+
+If you'd rather set it up yourself, install the package and add the provider:
+
 ```bash
 npm i ngx-toastcraft
 ```
-
-## Setup
 
 ```ts
 // app.config.ts
@@ -219,12 +235,14 @@ Most apps switch in a few minutes.
 
 ```bash
 npm uninstall ngx-toastr
-npm i ngx-toastcraft
+ng add ngx-toastcraft
 ```
+
+`ng add` installs ngx-toastcraft and adds `provideToastcraft()` to your app for you.
 
 Remove `node_modules/ngx-toastr/toastr.css` from the `styles` in `angular.json`. ngx-toastcraft ships its own styles.
 
-**2. Swap the provider.**
+**2. Move your options over and remove the old provider.**
 
 ```ts
 // Before
@@ -234,7 +252,7 @@ provideToastr({ timeOut: 5000, positionClass: 'toast-bottom-right', progressBar:
 provideToastcraft({ duration: 5000, position: 'bottom-right', progress: true });
 ```
 
-With `NgModule`s, put `provideToastcraft()` in the module's `providers` in place of `ToastrModule.forRoot()`.
+Delete `provideToastr()`, or `ToastrModule.forRoot()` in `NgModule` apps, and move its options into the `provideToastcraft()` that `ng add` created.
 
 **3. Swap the service, and flip the arguments.** ngx-toastr takes `(message, title)`. ngx-toastcraft takes the title first, with the message as `description`:
 
