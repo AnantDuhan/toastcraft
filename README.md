@@ -247,6 +247,7 @@ Current Chrome, Edge, Firefox and Safari. toastcraft uses modern CSS features in
 
 Contributions are welcome, from typo fixes to new designs and framework adapters. Start with [CONTRIBUTING.md](https://github.com/AnantDuhan/toastcraft/blob/main/CONTRIBUTING.md), or pick an issue labelled [`good first issue`](https://github.com/AnantDuhan/toastcraft/labels/good%20first%20issue).
 
+- Have a question? [Ask in Discussions](https://github.com/AnantDuhan/toastcraft/discussions/categories/q-a).
 - Found a bug? [Open a bug report](https://github.com/AnantDuhan/toastcraft/issues/new/choose).
 - Have an idea? [Suggest a feature](https://github.com/AnantDuhan/toastcraft/issues/new/choose).
 - Found a security problem? Follow [SECURITY.md](https://github.com/AnantDuhan/toastcraft/blob/main/SECURITY.md) and report it privately.

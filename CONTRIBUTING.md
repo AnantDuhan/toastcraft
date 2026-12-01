@@ -89,6 +89,8 @@ If a design is very specific to your own app, it may fit better as a custom desi
 
 Use the [bug report form](https://github.com/AnantDuhan/toastcraft/issues/new/choose). A minimal reproduction, such as a StackBlitz link or a short code snippet, makes a bug much faster to fix.
 
+Have a question rather than a bug? Ask in [Discussions](https://github.com/AnantDuhan/toastcraft/discussions/categories/q-a).
+
 Found a security problem? Don't open a public issue. Follow [SECURITY.md](./SECURITY.md) instead.
 
 ## Releases

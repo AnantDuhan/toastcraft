@@ -1,5 +1,8 @@
 blank_issues_enabled: false
 contact_links:
+  - name: Ask a question
+    url: https://github.com/AnantDuhan/toastcraft/discussions/new?category=q-a
+    about: Questions about setup or usage go in Discussions, where answers help the next person too.
   - name: Try every design in the playground
     url: https://toastcraft.netlify.app/
     about: Check how a design or option behaves before reporting it.
