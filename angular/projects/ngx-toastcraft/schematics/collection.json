@@ -5,6 +5,11 @@
       "description": "Set up ngx-toastcraft: adds provideToastcraft() to your app.",
       "factory": "./ng-add/index#ngAdd",
       "schema": "./ng-add/schema.json"
+    },
+    "migrate": {
+      "description": "Migrate an app from ngx-toastr to ngx-toastcraft: rewrites imports, service calls (title and message order), options and providers.",
+      "factory": "./migrate/index#migrate",
+      "schema": "./migrate/schema.json"
     }
   }
 }

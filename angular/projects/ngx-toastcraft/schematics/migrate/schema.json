@@ -1,0 +1,13 @@
+{
+  "$schema": "http://json-schema.org/schema",
+  "$id": "NgxToastcraftMigrate",
+  "title": "Migrate from ngx-toastr to ngx-toastcraft",
+  "type": "object",
+  "properties": {
+    "project": {
+      "type": "string",
+      "description": "Only migrate this project. By default every project in the workspace is migrated."
+    }
+  },
+  "required": []
+}

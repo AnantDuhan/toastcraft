@@ -41,7 +41,7 @@ To try your change in a browser, run `npm run demo` and open `docs/index.html`.
 cd angular
 npm install
 npm run test:lib     # unit tests for ngx-toastcraft
-npm run test:schematics  # build, then test the `ng add` schematic
+npm run test:schematics  # build, then test the `ng add` and `migrate` schematics
 npm run build:lib    # build the package
 npm run demo         # serve the Angular demo app at http://localhost:4200
 ```

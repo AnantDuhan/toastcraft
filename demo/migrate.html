@@ -8,13 +8,13 @@
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <meta name="theme-color" content="#161c30">
-<meta name="description" content="Switch an Angular app from ngx-toastr to ngx-toastcraft in a few minutes: package swap, provider, service calls, option mapping and the two behavior changes to check.">
+<meta name="description" content="Switch an Angular app from ngx-toastr to ngx-toastcraft with one command: ng generate ngx-toastcraft:migrate rewrites your provider, service calls and styles. Or follow the manual steps.">
 <link rel="canonical" href="https://toastcraft.netlify.app/migrate-from-ngx-toastr/">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="toastcraft">
 <meta property="og:url" content="https://toastcraft.netlify.app/migrate-from-ngx-toastr/">
 <meta property="og:title" content="Move from ngx-toastr to ngx-toastcraft in minutes">
-<meta property="og:description" content="Step-by-step guide with every option mapped. Angular 18 to 22.">
+<meta property="og:description" content="One command rewrites your provider, service calls and styles. Angular 18 to 22.">
 <meta property="og:image" content="https://toastcraft.netlify.app/og-migrate.png">
 <meta property="og:image:width" content="1280">
 <meta property="og:image:height" content="640">
@@ -95,7 +95,7 @@ footer{margin-top:72px;padding-top:24px;border-top:1px solid var(--line);color:v
   </div>
 
   <h1>Move from <span class="nw">ngx-toastr</span> to <span class="nw">ngx-toastcraft</span></h1>
-  <p class="lede">Most apps switch in a few minutes. You keep the same idea, a provider and an injectable service, and get 15 designs, component toasts and an HTTP error interceptor.</p>
+  <p class="lede">One command moves your app over. You keep the same idea, a provider and an injectable service, and get 15 designs, component toasts and an HTTP error interceptor.</p>
   <ul class="facts">
     <li>Angular 18 to 22</li>
     <li>No CSS import</li>
@@ -104,6 +104,29 @@ footer{margin-top:72px;padding-top:24px;border-top:1px solid var(--line);color:v
   </ul>
 
   <section>
+    <h2>Let the migration do it</h2>
+    <p class="sub">Run these three commands with a clean git working tree, so you can review the diff afterwards.</p>
+    <div class="block solo">
+<pre>npm uninstall ngx-toastr
+ng add ngx-toastcraft
+ng generate ngx-toastcraft:migrate</pre>
+      <button type="button" class="copy">Copy</button>
+    </div>
+    <ul class="checks" style="margin-top:18px">
+      <li><strong>Flips the arguments in every call.</strong><code>toastr.success(message, title)</code> becomes <code>toast.success(title, { description: message })</code>. The same goes for <code>error</code>, <code>warning</code>, <code>info</code> and <code>show</code>.</li>
+      <li><strong>Swaps the provider.</strong><code>provideToastr()</code> or <code>ToastrModule.forRoot()</code> becomes <code>provideToastcraft()</code> with every option mapped, merged with the one <code>ng add</code> created.</li>
+      <li><strong>Renames the rest.</strong><code>ToastrService</code> becomes <code>ToastService</code>, <code>clear()</code> and <code>remove()</code> become <code>dismiss()</code>, options objects are converted, and the <span class="nw">ngx-toastr</span> stylesheet is removed from <code>angular.json</code>.</li>
+      <li><strong>Keeps how your toasts behave.</strong>Clicking a toast still closes it, and there's still no close button, just like <span class="nw">ngx-toastr</span>.</li>
+    </ul>
+    <p class="sub" style="margin-top:18px">Anything it can't convert safely is left as it is, marked with a <code>// TODO(ngx-toastcraft)</code> comment and listed with its file and line. To migrate one project in a workspace, add <code class="nw">--project=&lt;name&gt;</code>. Running it twice is safe.</p>
+  </section>
+
+  <section>
+    <h2>Or migrate by hand</h2>
+    <p class="sub">Prefer to make the changes yourself, or want to know exactly what changed? These are the same steps the command takes.</p>
+  </section>
+
+  <section style="margin-top:32px">
     <h2><span class="n">1</span>Swap the packages</h2>
     <p class="sub">Uninstall <span class="nw">ngx-toastr</span> and add <span class="nw">ngx-toastcraft</span>. <code>ng add</code> installs it and adds <code>provideToastcraft()</code> to your app for you.</p>
     <div class="block solo">
@@ -182,7 +205,7 @@ provideToastcraft({
 
   <section>
     <h2><span class="n">4</span>Check two behavior changes</h2>
-    <p class="sub">These defaults differ from <span class="nw">ngx-toastr</span>. Keep the old behavior with one option each.</p>
+    <p class="sub">These defaults differ from <span class="nw">ngx-toastr</span>. Keep the old behavior with one option each. The migration command sets both for you.</p>
     <ul class="checks">
       <li><strong>Clicking a toast no longer closes it.</strong>Add <code>closeOnClick: true</code> to <code>provideToastcraft()</code> to keep <span class="nw">ngx-toastr</span>'s tap-to-dismiss.</li>
       <li><strong>Toasts show a close button by default.</strong>Add <code>dismissible: false</code> to hide it.</li>

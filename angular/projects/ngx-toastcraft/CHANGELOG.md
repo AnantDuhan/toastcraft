@@ -5,6 +5,21 @@ All notable changes to `ngx-toastcraft` are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project follows [Semantic Versioning](https://semver.org/).
 
+## [0.4.0] - 2026-12-01
+
+### Added
+
+- `ng generate ngx-toastcraft:migrate`: moves an app from ngx-toastr to ngx-toastcraft automatically.
+  - Rewrites `toastr.success(message, title)` calls to `toast.success(title, { description: message })`, and does the same for `error`, `warning`, `info` and `show`, with the toast type from `show()`.
+  - Converts `provideToastr()` and `ToastrModule.forRoot()` to `provideToastcraft()`, mapping every option. If `ng add` already added a `provideToastcraft()`, the two are merged into one.
+  - Converts options objects typed `IndividualConfig` or `GlobalConfig`, and keeps options passed by reference.
+  - Renames `ToastrService` everywhere, including `inject()`, constructors and test providers, and turns `clear()` and `remove()` into `dismiss()`.
+  - Removes the ngx-toastr stylesheet from `angular.json` and from global style files.
+  - Keeps ngx-toastr's click-to-close and no close button, so toasts behave the same after migrating.
+  - Anything it can't convert safely is left in place and marked with a `// TODO(ngx-toastcraft)` comment, and listed with file and line at the end.
+  - Running it a second time changes nothing. Use `--project` to migrate one project only.
+- Tested by migrating real ngx-toastr apps on Angular 18, 19, 20, 21 and 22, standalone and `NgModule`.
+
 ## [0.3.0] - 2026-11-29
 
 ### Added

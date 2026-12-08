@@ -13,7 +13,7 @@
 
 **[Live Playground →](https://toastcraft.netlify.app/)** · **[npm](https://www.npmjs.com/package/toastcraft)** · **[GitHub](https://github.com/AnantDuhan/toastcraft)** · **[Contributing](https://github.com/AnantDuhan/toastcraft/blob/main/CONTRIBUTING.md)**
 
-> Using Angular? Install [`ngx-toastcraft`](https://www.npmjs.com/package/ngx-toastcraft) for a provider, an injectable service, component toasts and an HTTP error interceptor. Coming from ngx-toastr? Read the [migration guide](https://toastcraft.netlify.app/migrate-from-ngx-toastr/).
+> Using Angular? Install [`ngx-toastcraft`](https://www.npmjs.com/package/ngx-toastcraft) for a provider, an injectable service, component toasts and an HTTP error interceptor. Coming from ngx-toastr? `ng generate ngx-toastcraft:migrate` moves your app over. See the [migration guide](https://toastcraft.netlify.app/migrate-from-ngx-toastr/).
 
 ![toastcraft designs](https://raw.githubusercontent.com/AnantDuhan/toastcraft/main/docs/showcase.svg)
 
@@ -143,7 +143,7 @@ toastcraft uses the DOM directly, so the same API works from Angular, React, Vue
 
 ### Angular
 
-Use the official adapter, [`ngx-toastcraft`](https://www.npmjs.com/package/ngx-toastcraft). It adds `provideToastcraft()`, an injectable `ToastService`, component and template toasts, an RxJS `track()` operator and an HTTP error interceptor. It supports Angular 18 to 22 and includes a [migration guide from ngx-toastr](https://toastcraft.netlify.app/migrate-from-ngx-toastr/).
+Use the official adapter, [`ngx-toastcraft`](https://www.npmjs.com/package/ngx-toastcraft). It adds `provideToastcraft()`, an injectable `ToastService`, component and template toasts, an RxJS `track()` operator and an HTTP error interceptor. It supports Angular 18 to 22, and moving from ngx-toastr takes one command: `ng generate ngx-toastcraft:migrate`. See the [migration guide](https://toastcraft.netlify.app/migrate-from-ngx-toastr/).
 
 ```bash
 ng add ngx-toastcraft

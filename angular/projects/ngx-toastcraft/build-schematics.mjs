@@ -15,6 +15,8 @@ execFileSync(process.execPath, [join(here, '../../node_modules/typescript/bin/ts
 mkdirSync(join(out, 'ng-add'), { recursive: true });
 cpSync(join(here, 'schematics/collection.json'), join(out, 'collection.json'));
 cpSync(join(here, 'schematics/ng-add/schema.json'), join(out, 'ng-add/schema.json'));
+mkdirSync(join(out, 'migrate'), { recursive: true });
+cpSync(join(here, 'schematics/migrate/schema.json'), join(out, 'migrate/schema.json'));
 // The package is ESM ("type": "module"); the Angular CLI loads schematics as CommonJS.
 writeFileSync(join(out, 'package.json'), JSON.stringify({ type: 'commonjs' }, null, 2) + '\n');
 console.log('Built schematics into dist/ngx-toastcraft/schematics');

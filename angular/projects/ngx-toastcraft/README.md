@@ -229,7 +229,25 @@ Safe to use with server-side rendering. Toasts are only created in the browser.
 
 ## Migrating from ngx-toastr
 
-Most apps switch in a few minutes.
+Three commands move your app over:
+
+```bash
+npm uninstall ngx-toastr
+ng add ngx-toastcraft
+ng generate ngx-toastcraft:migrate
+```
+
+The migration:
+
+- Rewrites `toastr.success(message, title)` as `toast.success(title, { description: message })`, flipping the arguments for you. It does the same for `error`, `warning`, `info` and `show`.
+- Turns `provideToastr()` or `ToastrModule.forRoot()` into `provideToastcraft()` with your options mapped, merged with the one `ng add` created.
+- Renames `ToastrService`, turns `clear()` and `remove()` into `dismiss()`, and converts your options objects.
+- Removes ngx-toastr's stylesheet from `angular.json`.
+- Keeps ngx-toastr's click-to-close and no close button, so toasts behave the same for your users.
+
+Anything it can't convert safely is left as it is, marked with a `// TODO(ngx-toastcraft)` comment and listed with its file and line. Run it with a clean git working tree so you can review the diff. To migrate one project in a workspace, add `--project=<name>`.
+
+### Migrating by hand
 
 **1. Swap the packages.**
 
@@ -300,7 +318,7 @@ Global options go in `provideToastcraft()`. Per-toast options can also be set fo
 | `activeToast.onAction` | `actions` option |
 | Custom toast component | `toast.component(YourComponent)` with `inject(ToastRef)` |
 
-**Two behavior changes to check after migrating:**
+**Two behavior changes to check after migrating by hand** (the migration command keeps the old behavior for you):
 
 1. Clicking a toast no longer closes it. Set `closeOnClick: true` in `provideToastcraft()` to keep the old behavior.
 2. Toasts have a close button by default. Set `dismissible: false` to hide it.
