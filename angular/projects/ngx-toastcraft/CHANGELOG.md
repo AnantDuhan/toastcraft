@@ -5,6 +5,12 @@ All notable changes to `ngx-toastcraft` are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project follows [Semantic Versioning](https://semver.org/).
 
+## [0.4.1] - 2026-12-09
+
+### Fixed
+
+- The 0.4.0 package on npm was built before the toastcraft 0.3.0 changes were added. It depended on toastcraft `^0.2.0`, so it didn't get the accessibility fixes or the smaller bundle, and it had no `ngx-toastcraft/designs` entry. 0.4.1 contains everything described under 0.4.0.
+
 ## [0.4.0] - 2026-12-03
 
 Requires toastcraft 0.3.0, which splits out the designs and fixes everything an accessibility audit found. See [ACCESSIBILITY.md](https://github.com/AnantDuhan/toastcraft/blob/main/ACCESSIBILITY.md).
