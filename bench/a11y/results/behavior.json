@@ -1,0 +1,87 @@
+[
+  {
+    "name": "live region exists and is empty when the first toast appears",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "first toast text lands in the polite live region",
+    "ok": true,
+    "detail": "polite:Saved. Your profile is up to date. | assertive:"
+  },
+  {
+    "name": "accessibility tree has the polite and assertive live regions",
+    "ok": true,
+    "detail": "2 live nodes"
+  },
+  {
+    "name": "visible toast is not itself a live region (no double reading)",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "errors go to the assertive live region",
+    "ok": true,
+    "detail": "polite:Saved. Your profile is up to date. | assertive:Upload failed"
+  },
+  {
+    "name": "Alt+T moves focus to the newest toast's first button",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "focused button shows a visible focus outline",
+    "ok": true,
+    "detail": "solid"
+  },
+  {
+    "name": "toast timer pauses while focused",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "paused toast stays past its duration",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "Tab moves to the next button in the toast",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "Tab reaches the close button",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "Enter on Undo closes the toast and returns focus to the page",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "Escape closes the focused toast and returns focus",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "typing \"t\" in an input keeps focus in the input",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "focus stays in the toast when it updates",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "update is announced",
+    "ok": true,
+    "detail": "polite:Message deletedUploaded | assertive:"
+  },
+  {
+    "name": "with reduced motion, toasts have no movement animation (<= 10ms)",
+    "ok": true,
+    "detail": "0.01ms"
+  }
+]

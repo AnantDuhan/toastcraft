@@ -33,16 +33,25 @@ describe('ng add ngx-toastcraft', () => {
       { project: 'shop', design: 'glass', position: 'bottom-center' },
       await workspace({ standalone: true }),
     );
-    expect(tree.readText('/projects/shop/src/app/app.config.ts')).toContain(
-      "provideToastcraft({ design: 'glass', position: 'bottom-center' })",
-    );
+    const config = tree.readText('/projects/shop/src/app/app.config.ts');
+    // The chosen design is imported, so only it ends up in the bundle
+    expect(config).toContain("import { glass } from 'ngx-toastcraft/designs';");
+    expect(config).toContain("provideToastcraft({ designs: [glass], design: 'glass', position: 'bottom-center' })");
+  });
+
+  it('imports no design for the default one', async () => {
+    const tree = await runner.runSchematic('ng-add', { project: 'shop', position: 'bottom-left' }, await workspace({ standalone: true }));
+    const config = tree.readText('/projects/shop/src/app/app.config.ts');
+    expect(config).toContain("provideToastcraft({ position: 'bottom-left' })");
+    expect(config).not.toContain('ngx-toastcraft/designs');
   });
 
   it('adds the provider to an NgModule app', async () => {
-    const tree = await runner.runSchematic('ng-add', { project: 'shop' }, await workspace({ standalone: false }));
+    const tree = await runner.runSchematic('ng-add', { project: 'shop', design: 'paper' }, await workspace({ standalone: false }));
     const module = tree.readText('/projects/shop/src/app/app-module.ts');
     expect(module).toContain("import { provideToastcraft } from 'ngx-toastcraft';");
-    expect(module).toMatch(/providers: \[[\s\S]*provideToastcraft\(\)/);
+    expect(module).toContain("import { paper } from 'ngx-toastcraft/designs';");
+    expect(module).toMatch(/providers: \[[\s\S]*provideToastcraft\(\{ designs: \[paper\], design: 'paper' \}\)/);
   });
 
   it('picks the first application when no project is given', async () => {

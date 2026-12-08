@@ -1,6 +1,6 @@
 {
   "name": "toastcraft",
-  "version": "0.2.1",
+  "version": "0.3.0",
   "description": "Framework-agnostic, zero-dependency toast notifications with 15 built-in designs and deep configuration.",
   "keywords": [
     "toast",
@@ -39,6 +39,16 @@
       "require": {
         "types": "./dist/index.d.cts",
         "default": "./dist/index.cjs"
+      }
+    },
+    "./designs": {
+      "import": {
+        "types": "./dist/designs.d.ts",
+        "default": "./dist/designs.js"
+      },
+      "require": {
+        "types": "./dist/designs.d.cts",
+        "default": "./dist/designs.cjs"
       }
     },
     "./package.json": "./package.json"

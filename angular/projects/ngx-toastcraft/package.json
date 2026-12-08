@@ -27,7 +27,7 @@
     "url": "https://github.com/AnantDuhan/toastcraft/issues"
   },
   "dependencies": {
-    "toastcraft": "^0.2.0",
+    "toastcraft": "^0.3.0",
     "tslib": "^2.3.0"
   },
   "peerDependencies": {
@@ -38,6 +38,7 @@
   "sideEffects": false,
   "exports": {
     ".": "./src/public-api.ts",
+    "./designs": "./src/designs.ts",
     "./schematics/*": {
       "default": "./schematics/*.js"
     }

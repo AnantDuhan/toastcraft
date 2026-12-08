@@ -8,11 +8,13 @@ If you're new here, look for issues labelled [`good first issue`](https://github
 
 | Path | What it is |
 | --- | --- |
-| `src/` | The `toastcraft` core: `toaster.ts` (behavior), `styles.ts` (all 15 designs), `types.ts`, `icons.ts` |
+| `src/` | The `toastcraft` core: `toaster.ts` (behavior), `styles.ts` (base styles and `minimal`), `designs/` (the other 14 designs), `types.ts`, `icons.ts` |
 | `test/` | Tests for the core, run with Vitest |
 | `demo/` | Source for the playground (`template.html`) and the ngx-toastr migration guide (`migrate.html`) |
 | `docs/` | The built website, served at [toastcraft.netlify.app](https://toastcraft.netlify.app). Generated: don't edit by hand |
 | `angular/` | Angular workspace for the `ngx-toastcraft` package and its demo app |
+| `bench/size/` | Bundle size comparison with other Angular toast libraries |
+| `bench/a11y/` | Automated accessibility checks. Results in [ACCESSIBILITY.md](./ACCESSIBILITY.md) |
 
 ## Setup
 
@@ -37,6 +39,8 @@ To try your change in a browser, run `npm run demo` and open `docs/index.html`.
 
 ### Angular package commands
 
+The Angular workspace uses `toastcraft` from this repo, so build the core first (`npm run build` in the root).
+
 ```bash
 cd angular
 npm install
@@ -45,6 +49,16 @@ npm run test:schematics  # build, then test the `ng add` and `migrate` schematic
 npm run build:lib    # build the package
 npm run demo         # serve the Angular demo app at http://localhost:4200
 ```
+
+### Size and accessibility checks
+
+```bash
+npm run build                          # in the root
+cd bench/a11y && npm install && npx playwright install chromium && npm run audit
+cd ../size && npm install && node bench.mjs   # also needs `npm run build:lib` in angular/
+```
+
+Run the accessibility checks for any change to `src/`, and the size bench before a release. If the numbers change, update the README.
 
 ## Making a change
 
@@ -74,12 +88,19 @@ Use `(angular)` as the scope for changes to `ngx-toastcraft`.
 
 ## Adding a design
 
-All built-in designs live in the `DESIGNS` object in `src/styles.ts`. A new built-in design should:
+Each built-in design except `minimal` has its own file in `src/designs/`, so apps only bundle the designs they import. To add one:
+
+1. Create `src/designs/<name>.ts` exporting a `Design`, like the others. Write selectors as plain strings, such as `.tc-toast[data-design="<name>"]`, not function calls, so bundlers can drop it when it isn't imported.
+2. Export it from `src/designs/index.ts` and add it to `allDesigns`.
+3. Add the name to `builtInDesigns` in `src/styles.ts`, to `BuiltInDesign` in `src/types.ts`, and to the `design` list in `angular/projects/ngx-toastcraft/schematics/ng-add/schema.json`.
+
+A new built-in design should:
 
 - support every toast type (`success`, `error`, `warning`, `info`, `default`, `loading`) and both light and dark themes
 - work with actions, the progress bar, stacked mode and right-to-left text
 - use the existing CSS variables (`--tc-bg`, `--tc-fg`, `--tc-accent` and so on) so users can still theme it
 - not depend on web fonts that aren't already installed on the user's system
+- pass the accessibility checks in `bench/a11y`, including 4.5:1 text contrast in light and dark mode
 
 Check it in the playground with `npm run demo` before opening a pull request, and include a screenshot of it in light and dark mode.
 

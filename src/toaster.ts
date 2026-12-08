@@ -1,5 +1,5 @@
 import { closeIcon, icons } from './icons';
-import { injectStyles } from './styles';
+import { builtInDesigns, injectStyles, isDesignLoaded, registerDesign } from './styles';
 import type {
   Content,
   DismissReason,
@@ -26,6 +26,10 @@ interface ToastRecord {
   startedAt: number;
   timer?: ReturnType<typeof setTimeout>;
   pauses: Set<string>;
+  /** Pending announcement. A newer one for the same toast replaces it, so quick updates are read once. */
+  announceTimer?: ReturnType<typeof setTimeout>;
+  /** Order in which toasts appeared, across every toaster, so the hotkey finds the newest one. */
+  seq?: number;
   cleanup?: () => void;
   /** The render function currently mounted in renderBody, so updates can keep it in place. */
   renderFn?: ToastOptions['render'];
@@ -39,7 +43,7 @@ type ResolvedConfig = ToasterConfig &
   Required<Pick<ToasterConfig,
     | 'position' | 'design' | 'theme' | 'animation' | 'duration' | 'dismissible' | 'closeOnClick' | 'pauseOnHover'
     | 'pauseOnFocusLoss' | 'progress' | 'swipeToDismiss' | 'swipeThreshold' | 'maxVisible' | 'overflow'
-    | 'newestOnTop' | 'stacked' | 'offset' | 'gap' | 'width' | 'zIndex' | 'injectStyles' | 'ariaLabel' | 'closeOnEscape'>> & {
+    | 'newestOnTop' | 'stacked' | 'offset' | 'gap' | 'width' | 'zIndex' | 'injectStyles' | 'ariaLabel' | 'closeOnEscape' | 'hotkey'>> & {
     labels: Record<ToastType, string>;
     typeDefaults: NonNullable<ToasterConfig['typeDefaults']>;
   };
@@ -68,6 +72,7 @@ const DEFAULTS: ResolvedConfig = {
   injectStyles: true,
   ariaLabel: 'Notifications',
   closeOnEscape: true,
+  hotkey: 'Alt+T',
   labels: { default: 'Notice', success: 'Success', error: 'Error', warning: 'Warning', info: 'Info', loading: 'Loading' },
   typeDefaults: { error: { duration: 6000 }, loading: { duration: Infinity } },
 };
@@ -98,7 +103,35 @@ function toOptions(input: Content | ToastOptions | undefined): ToastOptions {
   return input as ToastOptions;
 }
 
+const warned = new Set<string>();
+/** A toast asked for a design that hasn't been loaded: it still shows, with the base look, and says how to fix it once. */
+function warnIfNotLoaded(design: string) {
+  if (isDesignLoaded(design) || warned.has(design)) return;
+  warned.add(design);
+  const hint = (builtInDesigns as readonly string[]).includes(design)
+    ? `Load it: import { ${design} } from 'toastcraft/designs', then pass designs: [${design}] to createToaster() or provideToastcraft(), or call registerDesign(${design}).`
+    : `Register it with registerDesign('${design}', css) first.`;
+  console.warn(`[toastcraft] The "${design}" design isn't loaded, so this toast uses the plain base style. ${hint}`);
+}
+
+/** True if a keydown matches a shortcut like 'Alt+T' or 'Ctrl+Shift+N'. */
+function matchesHotkey(e: KeyboardEvent, hotkey: string): boolean {
+  const parts = hotkey.toLowerCase().split('+').map((p) => p.trim());
+  const key = parts.pop();
+  if (!key) return false;
+  const want = (m: string) => parts.includes(m);
+  if (e.altKey !== want('alt') || e.shiftKey !== want('shift')) return false;
+  if (e.ctrlKey !== (want('ctrl') || want('control')) || e.metaKey !== (want('meta') || want('cmd'))) return false;
+  // e.code survives keyboard layouts and Option on macOS, where e.key for Alt+T is '†'
+  if (key.length === 1 && /[a-z]/.test(key)) return e.code === `Key${key.toUpperCase()}` || e.key.toLowerCase() === key;
+  if (key.length === 1 && /[0-9]/.test(key)) return e.code === `Digit${key}` || e.key === key;
+  return e.key.toLowerCase() === key;
+}
+
 export class Toaster {
+  /** Toasters on the page. One shared keydown listener serves all of them, so the hotkey goes to the newest toast anywhere. */
+  private static live = new Set<Toaster>();
+  private static seq = 0;
   private config: ResolvedConfig;
   private regions = new Map<Position, HTMLElement>();
   private records = new Map<ToastId, ToastRecord>();
@@ -110,8 +143,13 @@ export class Toaster {
   private focusLost = false;
   private stackHover = new Set<Position>();
   private heightObserver?: ResizeObserver;
+  /** Hidden live regions that announce toasts. They exist before the first announcement, so screen readers pick it up. */
+  private announcer?: { polite: HTMLElement; assertive: HTMLElement; root: HTMLElement };
+  /** Where focus was before it moved into a toast, so it can go back there when the toast closes. */
+  private returnFocus?: HTMLElement;
 
   constructor(config: ToasterConfig = {}) {
+    config.designs?.forEach((d) => registerDesign(d));
     this.config = merge<ResolvedConfig>(DEFAULTS, config as Partial<ResolvedConfig>);
     this.config.labels = { ...DEFAULTS.labels, ...config.labels };
     this.config.typeDefaults = { ...DEFAULTS.typeDefaults, ...config.typeDefaults };
@@ -120,6 +158,7 @@ export class Toaster {
   /* ───────────────────────── public API ───────────────────────── */
 
   configure(config: ToasterConfig): void {
+    config.designs?.forEach((d) => registerDesign(d));
     const labels = { ...this.config.labels, ...config.labels };
     const typeDefaults = { ...this.config.typeDefaults, ...config.typeDefaults };
     this.config = merge<ResolvedConfig>(this.config, config as Partial<ResolvedConfig>);
@@ -175,6 +214,7 @@ export class Toaster {
     if (rec.state === 'queued') return;
     this.render(rec);
     if (typeChanged || options.duration !== undefined || replace) this.startTimer(rec);
+    if (typeChanged || replace || 'title' in options || 'description' in options) this.announce(rec);
     this.emit({ type: 'update', id, options: rec.opts });
   }
 
@@ -230,7 +270,12 @@ export class Toaster {
     this.stackHover.clear();
     this.regions.forEach((r) => r.remove());
     this.regions.clear();
+    this.announcer?.root.remove();
+    this.announcer = undefined;
+    this.returnFocus = undefined;
     if (this.globalBound) {
+      Toaster.live.delete(this);
+      if (!Toaster.live.size) document.removeEventListener('keydown', Toaster.onHotkey);
       document.removeEventListener('visibilitychange', this.onVisibility);
       window.removeEventListener('blur', this.onBlur);
       window.removeEventListener('focus', this.onFocus);
@@ -281,11 +326,13 @@ export class Toaster {
     void rec.item.offsetHeight; // commit the hidden pose so the transition runs
     rec.state = 'visible';
     rec.item.dataset.state = 'visible';
+    rec.seq = ++Toaster.seq;
     if (this.focusLost && rec.opts.pauseOnFocusLoss) this.pause(rec, 'focus-loss');
     if (this.config.stacked && rec.opts.pauseOnHover && this.stackHover.has(rec.opts.position)) this.pause(rec, 'stack-hover');
     this.observeHeight(rec);
     this.restack(rec.opts.position);
     this.startTimer(rec);
+    this.announce(rec);
     rec.opts.onShow?.(rec.ctx);
     this.emit({ type: 'show', id: rec.id, options: rec.opts });
   }
@@ -297,6 +344,8 @@ export class Toaster {
     // Custom content stays mounted when its render function hasn't changed, so updating the
     // title, type or any setting doesn't reset a component's state, focus or typed input.
     const keep = o.render && o.render === rec.renderFn && rec.renderBody ? rec.renderBody : undefined;
+    // Rebuilding the toast would drop keyboard focus, so remember which button had it
+    const focusedIndex = t.contains(document.activeElement) ? this.focusables(t).indexOf(document.activeElement as HTMLElement) : -2;
     if (!keep) {
       rec.cleanup?.();
       rec.cleanup = undefined;
@@ -307,11 +356,12 @@ export class Toaster {
     t.className = ['tc-toast', o.className, cn.toast].filter(Boolean).join(' ');
     t.removeAttribute('style');
     t.dataset.design = o.design!;
+    warnIfNotLoaded(o.design!);
     t.dataset.type = o.type;
     t.dataset.anim = o.animation!;
-    t.setAttribute('role', o.type === 'error' ? 'alert' : 'status');
-    t.setAttribute('aria-live', o.ariaLive ?? (o.type === 'error' ? 'assertive' : 'polite'));
-    t.setAttribute('aria-atomic', 'true');
+    // Announcements go through the hidden live regions (see announce), so the visible toast isn't a
+    // live region itself. Otherwise some screen readers would read it twice.
+    t.tabIndex = -1;
     t.toggleAttribute('data-clickable', !!(o.closeOnClick || o.onClick));
     t.style.setProperty('--tc-label', JSON.stringify(this.config.labels[o.type] ?? o.type));
     if (o.accent) t.style.setProperty('--tc-accent', o.accent);
@@ -401,6 +451,7 @@ export class Toaster {
     }
     t.toggleAttribute('data-paused', rec.pauses.size > 0);
     if (rec.item.isConnected) this.measure(rec);
+    if (focusedIndex > -2 && !t.contains(document.activeElement)) (this.focusables(t)[focusedIndex] ?? t).focus();
   }
 
   private setContent(el: HTMLElement, value: Content | undefined, html?: boolean) {
@@ -465,8 +516,10 @@ export class Toaster {
       return;
     }
     clearTimeout(rec.timer);
+    const hadFocus = rec.toast.contains(document.activeElement);
     rec.state = 'leave';
     rec.item.dataset.state = 'leave';
+    if (hadFocus) this.restoreFocus(rec);
     this.heightObserver?.unobserve(rec.toast);
     this.restack(rec.opts.position);
     if (reason !== 'swipe') {
@@ -636,6 +689,10 @@ export class Toaster {
     r.dataset.position = position;
     this.styleRegion(r);
     const region = r;
+    r.addEventListener('focusin', (e) => {
+      const from = e.relatedTarget as HTMLElement | null;
+      if (from && !this.inRegion(from)) this.returnFocus = from;
+    });
     r.addEventListener('mouseover', () => this.setStackHover(position, true));
     r.addEventListener('mouseout', (e) => {
       if (!region.contains(e.relatedTarget as Node | null)) this.setStackHover(position, false);
@@ -649,8 +706,8 @@ export class Toaster {
 
   private styleRegion(r: HTMLElement) {
     const c = this.config;
-    r.setAttribute('aria-label', `${c.ariaLabel} (${r.dataset.position?.replace('-', ' ')})`);
-    r.setAttribute('aria-live', 'polite');
+    const where = r.dataset.position?.replace('-', ' ');
+    r.setAttribute('aria-label', c.hotkey ? `${c.ariaLabel} (${where}, ${c.hotkey})` : `${c.ariaLabel} (${where})`);
     if (c.dir) r.setAttribute('dir', c.dir);
     else r.removeAttribute('dir');
     r.dataset.theme = this.resolvedTheme();
@@ -691,6 +748,7 @@ export class Toaster {
   private onFocus = () => this.setFocusLost(false);
 
   private ensureGlobal() {
+    this.ensureAnnouncer();
     if (this.globalBound) return;
     this.globalBound = true;
     if (window.matchMedia) {
@@ -698,10 +756,113 @@ export class Toaster {
       this.motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
       this.darkQuery.addEventListener?.('change', this.onScheme);
     }
+    if (!Toaster.live.size) document.addEventListener('keydown', Toaster.onHotkey);
+    Toaster.live.add(this);
     document.addEventListener('visibilitychange', this.onVisibility);
     window.addEventListener('blur', this.onBlur);
     window.addEventListener('focus', this.onFocus);
   }
+
+  /* ── screen readers and keyboard ── */
+
+  private ensureAnnouncer() {
+    if (this.announcer?.root.isConnected) return;
+    const root = document.createElement('div');
+    root.className = 'tc-announcer';
+    // Visually hidden but read by screen readers. Inline so it works with injectStyles: false too.
+    root.style.cssText =
+      'position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap;border:0';
+    const make = (live: 'polite' | 'assertive') => {
+      const el = document.createElement('div');
+      el.setAttribute('aria-live', live);
+      el.setAttribute('aria-relevant', 'additions text');
+      root.appendChild(el);
+      return el;
+    };
+    const polite = make('polite');
+    const assertive = make('assertive');
+    document.body.appendChild(root);
+    this.announcer = { root, polite, assertive };
+  }
+
+  /** What a screen reader should hear for a toast: its title and description, not its buttons. */
+  private spokenText(rec: ToastRecord): string {
+    const body = rec.toast.querySelector('.tc-body');
+    if (!body) return '';
+    const parts: string[] = [];
+    body.childNodes.forEach((n) => {
+      if (n instanceof HTMLElement && n.classList.contains('tc-actions')) return;
+      const text = n.textContent?.replace(/\s+/g, ' ').trim();
+      if (text) parts.push(text);
+    });
+    return parts.map((p, i) => (i < parts.length - 1 && !/[.!?…:]$/.test(p) ? `${p}.` : p)).join(' ');
+  }
+
+  private announce(rec: ToastRecord) {
+    const live = rec.opts.ariaLive ?? (rec.opts.type === 'error' ? 'assertive' : 'polite');
+    if (live === 'off') return;
+    this.ensureAnnouncer();
+    const target = this.announcer![live];
+    clearTimeout(rec.announceTimer);
+    // Wait a moment: a live region that just appeared, or content added in the same frame as
+    // other changes, is often skipped. Read the text then, so component toasts have rendered.
+    rec.announceTimer = setTimeout(() => {
+      if (!target.isConnected || rec.state === 'leave') return;
+      const text = this.spokenText(rec);
+      if (!text) return;
+      const line = document.createElement('div');
+      line.textContent = text;
+      target.appendChild(line);
+      // Clear old lines later; removals aren't announced
+      setTimeout(() => line.remove(), 7000);
+    }, 100);
+  }
+
+  private focusables(root: HTMLElement): HTMLElement[] {
+    return [...root.querySelectorAll<HTMLElement>('button, a[href], input, select, textarea, [tabindex]:not([tabindex="-1"])')].filter(
+      (el) => !(el as HTMLButtonElement).disabled,
+    );
+  }
+
+  private inRegion(el: Element): boolean {
+    for (const r of this.regions.values()) if (r.contains(el)) return true;
+    return false;
+  }
+
+  /** A toast that had focus is closing: put focus back where the user was, or on the next toast. */
+  private restoreFocus(closing: ToastRecord) {
+    const back = this.returnFocus;
+    if (back?.isConnected && !closing.toast.contains(back) && !this.inRegion(back)) {
+      back.focus();
+      return;
+    }
+    const next = this.newest((r) => r !== closing);
+    if (next) (this.focusables(next.toast)[0] ?? next.toast).focus();
+  }
+
+  private newest(filter: (r: ToastRecord) => boolean = () => true): ToastRecord | undefined {
+    let last: ToastRecord | undefined;
+    this.records.forEach((r) => {
+      if ((r.state === 'visible' || r.state === 'enter') && filter(r) && (!last || (r.seq ?? 0) > (last.seq ?? 0))) last = r;
+    });
+    return last;
+  }
+
+  private static onHotkey = (e: KeyboardEvent) => {
+    let best: { toaster: Toaster; rec: ToastRecord } | undefined;
+    Toaster.live.forEach((toaster) => {
+      const hotkey = toaster.config.hotkey;
+      if (!hotkey || !matchesHotkey(e, hotkey)) return;
+      const rec = toaster.newest();
+      if (rec && (!best || (rec.seq ?? 0) > (best.rec.seq ?? 0))) best = { toaster, rec };
+    });
+    if (!best) return;
+    e.preventDefault();
+    const { toaster, rec } = best;
+    const active = document.activeElement as HTMLElement | null;
+    if (active && active !== document.body && !toaster.inRegion(active)) toaster.returnFocus = active;
+    (toaster.focusables(rec.toast)[0] ?? rec.toast).focus();
+  };
 
   private emit(e: ToastEvent) {
     this.listeners.forEach((l) => l(e));

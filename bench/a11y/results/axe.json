@@ -1,0 +1,262 @@
+[
+  {
+    "design": "minimal",
+    "theme": "light",
+    "violations": [],
+    "incomplete": [],
+    "passes": 13
+  },
+  {
+    "design": "pastel",
+    "theme": "light",
+    "violations": [],
+    "incomplete": [],
+    "passes": 13
+  },
+  {
+    "design": "glass",
+    "theme": "light",
+    "violations": [],
+    "incomplete": [
+      {
+        "id": "color-contrast",
+        "count": 17
+      }
+    ],
+    "passes": 13
+  },
+  {
+    "design": "neon",
+    "theme": "light",
+    "violations": [],
+    "incomplete": [],
+    "passes": 13
+  },
+  {
+    "design": "brutalist",
+    "theme": "light",
+    "violations": [],
+    "incomplete": [],
+    "passes": 13
+  },
+  {
+    "design": "material",
+    "theme": "light",
+    "violations": [],
+    "incomplete": [],
+    "passes": 13
+  },
+  {
+    "design": "island",
+    "theme": "light",
+    "violations": [],
+    "incomplete": [],
+    "passes": 13
+  },
+  {
+    "design": "terminal",
+    "theme": "light",
+    "violations": [],
+    "incomplete": [
+      {
+        "id": "color-contrast",
+        "count": 24
+      }
+    ],
+    "passes": 12
+  },
+  {
+    "design": "classic",
+    "theme": "light",
+    "violations": [],
+    "incomplete": [
+      {
+        "id": "color-contrast",
+        "count": 24
+      }
+    ],
+    "passes": 12
+  },
+  {
+    "design": "gradient",
+    "theme": "light",
+    "violations": [],
+    "incomplete": [
+      {
+        "id": "color-contrast",
+        "count": 18
+      }
+    ],
+    "passes": 13
+  },
+  {
+    "design": "outline",
+    "theme": "light",
+    "violations": [],
+    "incomplete": [],
+    "passes": 13
+  },
+  {
+    "design": "paper",
+    "theme": "light",
+    "violations": [],
+    "incomplete": [
+      {
+        "id": "color-contrast",
+        "count": 12
+      }
+    ],
+    "passes": 13
+  },
+  {
+    "design": "neumorphic",
+    "theme": "light",
+    "violations": [],
+    "incomplete": [],
+    "passes": 13
+  },
+  {
+    "design": "stripe",
+    "theme": "light",
+    "violations": [],
+    "incomplete": [],
+    "passes": 13
+  },
+  {
+    "design": "editorial",
+    "theme": "light",
+    "violations": [],
+    "incomplete": [],
+    "passes": 13
+  },
+  {
+    "design": "minimal",
+    "theme": "dark",
+    "violations": [],
+    "incomplete": [],
+    "passes": 13
+  },
+  {
+    "design": "pastel",
+    "theme": "dark",
+    "violations": [],
+    "incomplete": [],
+    "passes": 13
+  },
+  {
+    "design": "glass",
+    "theme": "dark",
+    "violations": [],
+    "incomplete": [
+      {
+        "id": "color-contrast",
+        "count": 17
+      }
+    ],
+    "passes": 13
+  },
+  {
+    "design": "neon",
+    "theme": "dark",
+    "violations": [],
+    "incomplete": [],
+    "passes": 13
+  },
+  {
+    "design": "brutalist",
+    "theme": "dark",
+    "violations": [],
+    "incomplete": [],
+    "passes": 13
+  },
+  {
+    "design": "material",
+    "theme": "dark",
+    "violations": [],
+    "incomplete": [],
+    "passes": 13
+  },
+  {
+    "design": "island",
+    "theme": "dark",
+    "violations": [],
+    "incomplete": [],
+    "passes": 13
+  },
+  {
+    "design": "terminal",
+    "theme": "dark",
+    "violations": [],
+    "incomplete": [
+      {
+        "id": "color-contrast",
+        "count": 24
+      }
+    ],
+    "passes": 12
+  },
+  {
+    "design": "classic",
+    "theme": "dark",
+    "violations": [],
+    "incomplete": [
+      {
+        "id": "color-contrast",
+        "count": 24
+      }
+    ],
+    "passes": 12
+  },
+  {
+    "design": "gradient",
+    "theme": "dark",
+    "violations": [],
+    "incomplete": [
+      {
+        "id": "color-contrast",
+        "count": 18
+      }
+    ],
+    "passes": 13
+  },
+  {
+    "design": "outline",
+    "theme": "dark",
+    "violations": [],
+    "incomplete": [],
+    "passes": 13
+  },
+  {
+    "design": "paper",
+    "theme": "dark",
+    "violations": [],
+    "incomplete": [
+      {
+        "id": "color-contrast",
+        "count": 12
+      }
+    ],
+    "passes": 13
+  },
+  {
+    "design": "neumorphic",
+    "theme": "dark",
+    "violations": [],
+    "incomplete": [],
+    "passes": 13
+  },
+  {
+    "design": "stripe",
+    "theme": "dark",
+    "violations": [],
+    "incomplete": [],
+    "passes": 13
+  },
+  {
+    "design": "editorial",
+    "theme": "dark",
+    "violations": [],
+    "incomplete": [],
+    "passes": 13
+  }
+]

@@ -47,7 +47,13 @@ jobs:
         with:
           node-version: 22
           cache: npm
-          cache-dependency-path: angular/package-lock.json
+          cache-dependency-path: |
+            package-lock.json
+            angular/package-lock.json
+      # The workspace uses toastcraft from this repo (file:..), so build it first
+      - name: Build toastcraft
+        working-directory: .
+        run: npm ci && npm run build
       - run: npm ci
       - run: npm run test:lib
       - name: Build the library and test the ng add schematic

@@ -1,0 +1,77 @@
+[
+  {
+    "design": "minimal",
+    "ok": true,
+    "spoken": "Saved · Your profile is up to date. · [button: Undo] · [button: Dismiss notification]"
+  },
+  {
+    "design": "pastel",
+    "ok": true,
+    "spoken": "Saved · Your profile is up to date. · [button: Undo] · [button: Dismiss notification]"
+  },
+  {
+    "design": "glass",
+    "ok": true,
+    "spoken": "Saved · Your profile is up to date. · [button: Undo] · [button: Dismiss notification]"
+  },
+  {
+    "design": "neon",
+    "ok": true,
+    "spoken": "Saved · Your profile is up to date. · [button: Undo] · [button: Dismiss notification]"
+  },
+  {
+    "design": "brutalist",
+    "ok": true,
+    "spoken": "Saved · Your profile is up to date. · [button: Undo] · [button: Dismiss notification]"
+  },
+  {
+    "design": "material",
+    "ok": true,
+    "spoken": "Saved · Your profile is up to date. · [button: Undo] · [button: Dismiss notification]"
+  },
+  {
+    "design": "island",
+    "ok": true,
+    "spoken": "Saved · Your profile is up to date. · [button: Undo] · [button: Dismiss notification]"
+  },
+  {
+    "design": "terminal",
+    "ok": true,
+    "spoken": "Saved · Your profile is up to date. · [button: Undo] · [button: Dismiss notification]"
+  },
+  {
+    "design": "classic",
+    "ok": true,
+    "spoken": "Success · Saved · Your profile is up to date. · [button: Undo] · [button: Dismiss notification]"
+  },
+  {
+    "design": "gradient",
+    "ok": true,
+    "spoken": "Saved · Your profile is up to date. · [button: Undo] · [button: Dismiss notification]"
+  },
+  {
+    "design": "outline",
+    "ok": true,
+    "spoken": "Saved · Your profile is up to date. · [button: Undo] · [button: Dismiss notification]"
+  },
+  {
+    "design": "paper",
+    "ok": true,
+    "spoken": "Saved · Your profile is up to date. · [button: Undo] · [button: Dismiss notification]"
+  },
+  {
+    "design": "neumorphic",
+    "ok": true,
+    "spoken": "Saved · Your profile is up to date. · [button: Undo] · [button: Dismiss notification]"
+  },
+  {
+    "design": "stripe",
+    "ok": true,
+    "spoken": "Saved · Your profile is up to date. · [button: Undo] · [button: Dismiss notification]"
+  },
+  {
+    "design": "editorial",
+    "ok": true,
+    "spoken": "Success · Saved · Your profile is up to date. · [button: Undo] · [button: Dismiss notification]"
+  }
+]

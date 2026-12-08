@@ -4,7 +4,7 @@
 
 ### Toast notifications without locking you into one visual style.
 
-**15 built-in designs. Zero runtime dependencies. Framework-agnostic. Fully typed.**
+**15 built-in designs. Zero runtime dependencies. Framework-agnostic. Fully typed. [Measured, not claimed](#proof-size-and-accessibility).**
 
 [![npm version](https://img.shields.io/npm/v/toastcraft?style=flat-square)](https://www.npmjs.com/package/toastcraft)
 [![npm downloads](https://img.shields.io/npm/dm/toastcraft?style=flat-square)](https://www.npmjs.com/package/toastcraft)
@@ -32,7 +32,6 @@ toast.success('Changes saved');
 
 toast.error('Upload failed', {
   description: 'The file is larger than 10 MB.',
-  design: 'brutalist',
 });
 ```
 
@@ -42,7 +41,20 @@ No CSS import is required. Styles are injected on first use.
 
 `minimal` · `pastel` · `glass` · `neon` · `brutalist` · `material` · `island` · `terminal` · `classic` · `gradient` · `outline` · `paper` · `neumorphic` · `stripe` · `editorial`
 
-**One API. Completely different visual systems.**
+**One API. Completely different visual systems.** [See them all in the playground](https://toastcraft.netlify.app/).
+
+`minimal` is the default and always included. Import any other design you use, so only those end up in your bundle:
+
+```ts
+import { createToaster } from 'toastcraft';
+import { brutalist, glass } from 'toastcraft/designs';
+
+const toast = createToaster({ designs: [glass, brutalist], design: 'glass' });
+
+toast.error('Upload failed', { design: 'brutalist' });
+```
+
+You can also load a design into the default `toast` with `toast.configure({ designs: [glass] })` or `registerDesign(glass)`. Each design adds 0.1 to 0.5 KB gzipped. If a toast asks for a design that isn't loaded, it still shows, with the plain base style, and the console says which import to add.
 
 ## Why toastcraft?
 
@@ -51,9 +63,40 @@ No CSS import is required. Styles are injected on first use.
 - **Zero runtime dependencies**
 - **Deep configuration** — position, animation, duration, themes, queueing, stacking, actions and progress
 - **Promise support** for loading → success/error flows
-- **Accessible** — ARIA roles, keyboard dismissal and reduced-motion support
+- **Small** — about 9.4 KB gzipped on its own, and the [smallest Angular toast library we measured](#proof-size-and-accessibility)
+- **Accessible** — screen-reader announcements, a keyboard shortcut to reach toasts, focus that returns where it was, and reduced-motion support. [Audited](ACCESSIBILITY.md)
 - **Custom designs** through `registerDesign()`
 - **Fully typed** with TypeScript
+
+## Proof: size and accessibility
+
+Numbers you can check and re-run yourself, published whether they look good or bad.
+
+### Bundle size
+
+What each Angular toast library adds to an Angular 22 production build, with the CSS it needs, showing one success toast. Every library is set up the way its own README says.
+
+| Library | JS added (minified) | CSS added | Total added, gzip | Total added, brotli |
+| --- | ---: | ---: | ---: | ---: |
+| **ngx-toastcraft 0.4.0** (toastcraft 0.3.0) | 33.7 KB | none needed | **11.0 KB** | 9.8 KB |
+| ngx-toastr 20.0.5 | 52.1 KB | 5.2 KB | 18.4 KB | 16.0 KB |
+| ngx-sonner 3.1.0 | 87.0 KB | none needed | 25.2 KB | 22.0 KB |
+| @ngxpert/hot-toast 7.0.0 | 96.1 KB | 18.4 KB | 31.2 KB | 27.0 KB |
+
+ngx-toastcraft is 40% smaller than ngx-toastr, 56% smaller than ngx-sonner and 65% smaller than hot-toast. That's with the default `minimal` design: each extra design you import adds 0.1 to 0.5 KB. Measured on 3 December 2026 with Angular 22.3. Method, code and raw numbers: [`bench/size`](bench/size).
+
+### Accessibility
+
+Every design was audited in light and dark mode. Toastcraft 0.2.1 had real problems, and they're fixed in 0.3.0:
+
+| Check | 0.3.0 | 0.2.1 |
+| --- | --- | --- |
+| axe-core, WCAG 2.2 AA, 15 designs × 2 themes × 6 types | **0 violations** | 27 |
+| Text contrast measured against the pixels behind it | **720 of 720 pass** | 65 fail |
+| Keyboard, focus and screen-reader announcements | **17 of 17 pass** | 5 of 17 |
+| VoiceOver and NVDA | **Not tested yet** | |
+
+Automated checks can't hear what a screen reader says, so the VoiceOver and NVDA rows stay "not tested yet" until a person has done it. [ACCESSIBILITY.md](ACCESSIBILITY.md) has the full results, the fixes, known limits and a 15-minute test script if you'd like to help.
 
 ## Common patterns
 
@@ -82,7 +125,6 @@ toast('Message deleted', {
 
 ```ts
 toast.configure({
-  design: 'glass',
   stacked: true,
   maxVisible: 4,
 });
@@ -122,8 +164,11 @@ toast.replace(id, { title: 'Done' }); // replaces all options; the custom conten
 ## Configuration
 
 ```ts
+import { island } from 'toastcraft/designs';
+
 toast.configure({
   position: 'bottom-center',
+  designs: [island],
   design: 'island',
   theme: 'auto',
   animation: 'bounce',
@@ -151,7 +196,9 @@ ng add ngx-toastcraft
 
 ```ts
 // app.config.ts
-providers: [provideToastcraft({ design: 'glass' })]
+import { glass } from 'ngx-toastcraft/designs';
+
+providers: [provideToastcraft({ designs: [glass], design: 'glass' })]
 
 // any component
 private toast = inject(ToastService);
@@ -173,9 +220,11 @@ For framework components inside a toast, use `toast.custom()` and return a clean
 ```html
 <script src="https://unpkg.com/toastcraft"></script>
 <script>
-  Toastcraft.toast.success('Hello');
+  Toastcraft.toast.success('Hello', { design: 'glass' });
 </script>
 ```
+
+The script-tag build includes every design, since there's nothing to import them with.
 
 ## Custom designs
 
@@ -215,12 +264,14 @@ Available controls include:
 
 ## Accessibility
 
-- `role="status"` for normal notifications and `role="alert"` for errors
-- keyboard focus pauses timers
-- `Escape` dismisses the focused toast
-- `prefers-reduced-motion` is respected
-- content is escaped by default
-- timers pause when the tab/window loses focus
+- Screen readers announce each toast once, through a live region that exists before the first toast. Errors interrupt; everything else waits. Set `ariaLive: 'off'` to show a toast silently.
+- <kbd>Alt</kbd>+<kbd>T</kbd> moves keyboard focus to the newest toast. Change it with `hotkey`, or turn it off with `hotkey: false`.
+- A toast pauses while it has keyboard focus or the mouse is over it, and while the tab is in the background.
+- <kbd>Escape</kbd> closes the focused toast, and focus goes back to where it was.
+- `prefers-reduced-motion` is respected.
+- Content is escaped by default.
+
+What was tested, the results and the known limits are in [ACCESSIBILITY.md](ACCESSIBILITY.md).
 
 ## SSR
 

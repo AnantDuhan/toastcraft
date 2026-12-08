@@ -8,12 +8,12 @@
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <meta name="theme-color" content="#161c30">
-<meta name="description" content="Toast notifications with 15 built-in designs for JavaScript and Angular. Pick a design, tune the options and copy the code.">
+<meta name="description" content="Toast notifications with 15 built-in designs for JavaScript and Angular. Try every option on a live app, copy the code, and see the size and accessibility results.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="toastcraft">
 <meta property="og:url" content="https://toastcraft.netlify.app/">
 <meta property="og:title" content="toastcraft: toast notifications with 15 designs">
-<meta property="og:description" content="For JavaScript and Angular. Pick a design, tune the options and copy the code.">
+<meta property="og:description" content="For JavaScript and Angular. Try every option on a live app and copy the code.">
 <meta property="og:image" content="https://toastcraft.netlify.app/og.png">
 <meta property="og:image:width" content="1280">
 <meta property="og:image:height" content="640">
@@ -24,162 +24,449 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&display=swap" rel="stylesheet">
 <style>
+/* The navy workbench (header) is the same in light and dark mode. The page below it follows the system. */
 :root{
-  --bg:#e8ebf1;--panel:#f6f7fa;--ink:#1a2030;--muted:#5b6478;--line:#cfd4de;--pick:#3346c9;--pick-ink:#fff;--tile:#dde1e9;
+  --navy:#161c30;--navy-2:#1f2742;--on-navy:#eef0f7;--on-navy-muted:#aab2c8;--navy-line:rgba(255,255,255,.14);--glow:#8b98ff;
+  --bg:#f3f4f7;--surface:#ffffff;--ink:#1a2030;--muted:#586176;--line:#d6dae3;--brand:#3346c9;--brand-ink:#fff;
+  --bar:#3346c9;--bar-other:#7b8496;
   --display:"Bricolage Grotesque",ui-sans-serif,system-ui,sans-serif;
   --body:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
   --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
-  box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
 }
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#12151c;--panel:#1a1e27;--ink:#e8ebf2;--muted:#9aa3b5;--line:#2c3240;--pick:#8b98ff;--pick-ink:#0f1222;--tile:#20252f}}
-:root[data-theme="dark"]{--bg:#12151c;--panel:#1a1e27;--ink:#e8ebf2;--muted:#9aa3b5;--line:#2c3240;--pick:#8b98ff;--pick-ink:#0f1222;--tile:#20252f}
-html{scroll-padding-top:env(safe-area-inset-top,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#11141b;--surface:#181c25;--ink:#e8ebf2;--muted:#9aa3b5;--line:#2a303d;--brand:#8b98ff;--brand-ink:#0f1430;--bar:#7a88f5;--bar-other:#6f788c}}
+:root[data-theme="dark"]{--bg:#11141b;--surface:#181c25;--ink:#e8ebf2;--muted:#9aa3b5;--line:#2a303d;--brand:#8b98ff;--brand-ink:#0f1430;--bar:#7a88f5;--bar-other:#6f788c}
 *,*::before,*::after{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 var(--body)}
-.wrap{max-width:1240px;margin:0 auto;padding:40px 24px 64px}
-header{display:grid;grid-template-columns:1fr auto;gap:24px;align-items:end;margin-bottom:36px}
-h1 .mark{box-shadow:0 0 0 1px color-mix(in srgb,var(--ink) 14%,transparent);width:.82em;height:.82em;margin-right:.16em;vertical-align:-.06em;border-radius:22%}
-h1{font-family:var(--display);font-weight:700;font-size:clamp(44px,7vw,84px);line-height:.95;letter-spacing:-.035em;margin:0}
-.lede{max-width:52ch;color:var(--muted);margin:14px 0 0;font-size:17px}
-.side{display:flex;flex-direction:column;align-items:flex-end;gap:12px}
-.links{display:flex;gap:16px;font-size:14px}
-.links a{color:var(--ink);text-underline-offset:3px}
-.links a:hover{color:var(--pick)}
-.codebox{position:relative;min-width:0}
-.layout > main{min-width:0}
-#copyCode{position:absolute;top:12px;right:12px;font:600 12.5px var(--body);border:1px solid #3a4152;background:#1f2430;color:#d6dbe6;border-radius:7px;padding:6px 10px;cursor:pointer}
-#copyCode:hover{background:#2a3040}
-.fw{display:inline-flex;padding:3px;gap:2px;border:1px solid var(--line);border-radius:10px;background:var(--panel)}
-.fw button{font:600 13px var(--body);border:0;border-radius:7px;padding:6px 12px;background:transparent;color:var(--muted);cursor:pointer}
-.fw button:hover{color:var(--ink)}
-.fw button[aria-pressed="true"]{background:var(--ink);color:var(--panel)}
-.fw button:focus-visible{outline:2px solid var(--pick);outline-offset:1px}
-.fw-note{margin:0;max-width:34ch;text-align:right;font-size:13px;color:var(--muted)}
+html{scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 var(--body);padding-bottom:env(safe-area-inset-bottom,0px)}
+a{color:inherit;text-underline-offset:3px}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--glow);outline-offset:2px}
+main :focus-visible,footer :focus-visible{outline-color:var(--brand)}
+.wrap{max-width:1240px;margin:0 auto;padding:0 24px}
 .nw{white-space:nowrap}
-.fw-note a{color:var(--ink);text-underline-offset:3px}
-.code-head{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:12px}
-.code-head .sub{margin:0}
-.install{display:flex;align-items:center;gap:10px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 10px 10px 16px;font-family:var(--mono);font-size:14px;white-space:nowrap}
-.install button{font:600 13px var(--body);border:0;border-radius:7px;padding:7px 12px;background:var(--pick);color:var(--pick-ink);cursor:pointer}
-.layout{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:28px;align-items:start}
-h2{font-family:var(--display);font-weight:500;font-size:22px;letter-spacing:-.01em;margin:0 0 4px}
-.sub{color:var(--muted);margin:0 0 16px;font-size:14px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
-.tile{position:relative;appearance:none;text-align:left;border:1.5px solid transparent;border-radius:14px;background:var(--tile);padding:0;cursor:pointer;color:inherit;font:inherit;overflow:hidden}
-.tile:hover{border-color:var(--line)}
-.tile[aria-pressed="true"]{border-color:var(--pick);box-shadow:0 0 0 3px color-mix(in srgb,var(--pick) 25%,transparent)}
-.tile:focus-visible{outline:3px solid var(--pick);outline-offset:2px}
-.stage{position:relative;height:128px;transform:translateZ(0);pointer-events:none}
-.tile[data-d="neumorphic"] .stage{background:#e6e9ef}
-.tile-name{display:flex;justify-content:space-between;padding:8px 14px 10px;font-weight:600;font-size:14px}
-.tile-name span{color:var(--muted);font-weight:400}
-aside{position:sticky;top:20px;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px}
-fieldset{border:0;margin:0 0 18px;padding:0}
-legend,label.lbl{display:block;font-weight:600;font-size:13px;margin-bottom:7px}
-.seg{display:flex;flex-wrap:wrap;gap:6px}
-.seg button{font:500 13px var(--body);border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:8px;padding:6px 10px;cursor:pointer}
-.seg button[aria-pressed="true"]{background:var(--ink);color:var(--panel);border-color:var(--ink)}
-.pos{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;max-width:220px}
-.pos button{height:30px;border:1px dashed var(--line);background:transparent;border-radius:6px;cursor:pointer;position:relative}
-.pos button::after{content:"";position:absolute;width:20px;height:6px;border-radius:3px;background:var(--line);top:50%;left:50%;translate:-50% -50%}
-.pos button[aria-pressed="true"]{border-style:solid;border-color:var(--pick)}
-.pos button[aria-pressed="true"]::after{background:var(--pick)}
-.pos .gap{grid-column:1/-1;height:10px;border:0;pointer-events:none}
-.pos .gap::after{display:none}
-.toggles{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px}
+
+/* ── Workbench ── */
+.bench{background:var(--navy);color:var(--on-navy);padding:calc(18px + env(safe-area-inset-top,0px)) 0 40px}
+.topbar{display:flex;align-items:center;gap:20px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;margin:0;font:700 28px/1 var(--display);letter-spacing:-.03em}
+.brand img{width:30px;height:30px;border-radius:22%;box-shadow:0 0 0 1px var(--navy-line)}
+.links{display:flex;gap:18px;font-size:14px;margin-left:auto}
+.links a{color:var(--on-navy-muted)}
+.links a:hover{color:var(--on-navy)}
+.switch{display:inline-flex;padding:3px;gap:2px;border-radius:10px;border:1px solid var(--navy-line)}
+.switch button{border:0;border-radius:7px;padding:6px 12px;background:transparent;color:var(--on-navy-muted);font-weight:600;font-size:13px;cursor:pointer}
+.switch button:hover{color:var(--on-navy)}
+.switch button[aria-pressed="true"]{background:var(--on-navy);color:var(--navy)}
+.intro{display:flex;justify-content:space-between;align-items:flex-end;gap:24px 40px;flex-wrap:wrap;margin:34px 0 26px}
+.pitch{margin:0;max-width:21em;font:500 clamp(24px,3.2vw,34px)/1.18 var(--display);letter-spacing:-.015em;text-wrap:balance}
+.pitch-sub{margin:10px 0 0;color:var(--on-navy-muted);max-width:52ch}
+.pitch-sub a{color:var(--on-navy)}
+.get{display:flex;flex-direction:column;align-items:flex-start;gap:8px}
+.install{display:flex;align-items:center;gap:12px;border:1px solid var(--navy-line);background:var(--navy-2);border-radius:10px;padding:8px 8px 8px 14px;font:14px var(--mono);white-space:nowrap}
+.install button{border:0;border-radius:7px;padding:7px 12px;background:var(--glow);color:var(--navy);font:600 13px var(--body);cursor:pointer}
+.fw-note{margin:0;font-size:13px;color:var(--on-navy-muted)}
+.fw-note a{color:var(--on-navy)}
+
+.bench-grid{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:24px;align-items:start}
+
+/* The mock app the toasts land on */
+.window{border-radius:12px;overflow:hidden;box-shadow:0 0 0 1px rgba(255,255,255,.08),0 30px 60px -20px rgba(0,0,0,.55)}
+.window-bar{display:flex;align-items:center;gap:10px;height:34px;padding:0 12px;background:#2a3250;color:var(--on-navy-muted);font-size:12.5px}
+.window-bar .url{flex:1;max-width:320px;margin:0 auto;padding:3px 10px;border-radius:6px;background:rgba(0,0,0,.22);text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.app{--a-bg:#ffffff;--a-side:#f4f5f8;--a-ink:#1d2333;--a-muted:#545d71;--a-line:#e3e6ee;--a-hl:#eef0fb;--a-btn:#2f3fbf;--a-btn-ink:#fff;--a-meter:#d97706;
+  position:relative;display:grid;grid-template-columns:168px minmax(0,1fr);height:520px;background:var(--a-bg);color:var(--a-ink);font-size:13.5px;
+  /* Makes the toast regions (position: fixed) stay inside the app */
+  transform:translateZ(0);overflow:hidden}
+.app[data-theme="dark"]{--a-bg:#14171f;--a-side:#191d27;--a-ink:#e6e9f1;--a-muted:#97a0b4;--a-line:#262b37;--a-hl:#222a44;--a-btn:#8b98ff;--a-btn-ink:#10142b;--a-meter:#fbbf24}
+.app-side{background:var(--a-side);border-right:1px solid var(--a-line);padding:16px 12px;display:flex;flex-direction:column;gap:2px}
+.app-logo{font:700 15px var(--display);margin:0 6px 14px;letter-spacing:-.01em}
+.app-nav{padding:7px 8px;border-radius:7px;color:var(--a-muted)}
+.app-nav[aria-current]{background:var(--a-hl);color:var(--a-ink);font-weight:600}
+.storage{margin-top:auto;padding:0 6px;font-size:12px;color:var(--a-muted)}
+.meter{height:5px;border-radius:3px;background:var(--a-line);margin:6px 0 4px;overflow:hidden}
+.meter span{display:block;height:100%;width:92%;background:var(--a-meter);border-radius:3px}
+.app-main{padding:18px 20px;min-width:0}
+.app-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+.app-head h2{margin:0;font:600 18px var(--body)}
+.app-btn{border:0;border-radius:8px;padding:8px 14px;background:var(--a-btn);color:var(--a-btn-ink);font-weight:600;font-size:13px;cursor:pointer;white-space:nowrap}
+.files{width:100%;border-collapse:collapse}
+.files th{text-align:left;font-weight:500;color:var(--a-muted);font-size:12px;padding:6px 8px;border-bottom:1px solid var(--a-line)}
+.files td{padding:9px 8px;border-bottom:1px solid var(--a-line);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:0}
+.files td:first-child{width:55%}
+.files .ext{display:inline-block;min-width:34px;margin-right:8px;padding:1px 5px;border-radius:4px;background:var(--a-hl);color:var(--a-muted);font:600 10.5px var(--mono);text-align:center}
+.app[data-d="neumorphic"]{--a-bg:#e6e9ef}
+.app[data-d="neumorphic"][data-theme="dark"]{--a-bg:#2a2e37}
+
+/* Options */
+.controls{color:var(--on-navy)}
+.controls h2{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.field{margin:0 0 16px;padding:0;border:0;min-width:0}
+.field > legend,.field > label,.lbl{display:block;font-weight:600;font-size:13px;margin-bottom:7px;padding:0}
+.row{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.row output{font:12.5px var(--mono);color:var(--on-navy-muted)}
+.chips{display:flex;flex-wrap:wrap;gap:5px}
+.chips button{border:1px solid var(--navy-line);background:transparent;color:var(--on-navy);border-radius:7px;padding:5px 9px;font-size:13px;cursor:pointer}
+.chips button:hover{border-color:rgba(255,255,255,.32)}
+.chips button[aria-pressed="true"]{background:var(--glow);border-color:var(--glow);color:var(--navy);font-weight:600}
+select,input[type=text],input[type=number]{width:100%;font:inherit;font-size:14px;padding:7px 10px;border:1px solid var(--navy-line);border-radius:8px;background:var(--navy-2);color:var(--on-navy)}
+select{appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--on-navy-muted) 50%),linear-gradient(135deg,var(--on-navy-muted) 50%,transparent 50%);background-position:calc(100% - 16px) 52%,calc(100% - 11px) 52%;background-size:5px 5px;background-repeat:no-repeat;padding-right:30px}
+.where{display:grid;grid-template-columns:repeat(3,44px);gap:5px}
+.where button{height:28px;border:1px dashed var(--navy-line);border-radius:6px;background:transparent;cursor:pointer;position:relative}
+.where button::after{content:"";position:absolute;left:50%;translate:-50% 0;width:18px;height:5px;border-radius:3px;background:var(--navy-line)}
+.where button[data-v^="top"]::after{top:5px}
+.where button[data-v^="bottom"]::after{bottom:5px}
+.where button[data-v$="left"]::after{left:6px;translate:none}
+.where button[data-v$="right"]::after{left:auto;right:6px;translate:none}
+.where button[aria-pressed="true"]{border-style:solid;border-color:var(--glow)}
+.where button[aria-pressed="true"]::after{background:var(--glow)}
+input[type=range]{width:100%;accent-color:var(--glow)}
+input[type=checkbox]{accent-color:var(--glow);width:16px;height:16px;margin:0}
+.toggles{display:grid;grid-template-columns:1fr 1fr;gap:7px 10px}
 .toggles label{display:flex;gap:8px;align-items:center;font-size:13.5px;cursor:pointer}
-input[type=checkbox]{accent-color:var(--pick);width:16px;height:16px}
-input[type=range]{width:100%;accent-color:var(--pick)}
-input[type=text],input[type=number]{width:100%;font:inherit;font-size:14px;padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
-.row{display:flex;justify-content:space-between;align-items:baseline}
-.row output{font-family:var(--mono);font-size:12.5px;color:var(--muted)}
-.fire{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}
-.fire button{font:600 14px var(--body);border-radius:10px;padding:11px 12px;cursor:pointer;border:1px solid var(--line);background:transparent;color:var(--ink)}
-.fire .primary{grid-column:1/-1;background:var(--pick);border-color:var(--pick);color:var(--pick-ink);font-size:15px}
-.code{margin-top:28px}
-.visits{margin:0;font-size:13px;color:var(--muted)}
-pre{margin:0;background:#141821;color:#d6dbe6;border-radius:14px;padding:18px 20px;overflow-x:auto;font:13px/1.65 var(--mono)}
-pre .k{color:#8fa2ff}pre .s{color:#9fe0b4}pre .c{color:#6c7489}
-@media (max-width:900px){.layout{grid-template-columns:minmax(0,1fr)}aside{position:static}header{grid-template-columns:1fr}.side{align-items:flex-start}.fw-note{text-align:left}}
+.more{border-top:1px solid var(--navy-line);padding-top:12px;margin-bottom:16px}
+.more summary{cursor:pointer;font-weight:600;font-size:13px;color:var(--on-navy-muted)}
+.more[open] summary{margin-bottom:12px}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.actions button{border:1px solid var(--navy-line);border-radius:9px;padding:10px 12px;background:transparent;font-weight:600;font-size:14px;cursor:pointer}
+.actions button:hover{border-color:rgba(255,255,255,.32)}
+.actions .go{grid-column:1/-1;background:var(--glow);border-color:var(--glow);color:var(--navy);font-size:15px}
+.hint{margin:10px 0 0;font-size:12.5px;color:var(--on-navy-muted)}
+kbd{font:12px var(--mono);padding:1px 5px;border-radius:4px;border:1px solid var(--navy-line)}
+
+/* ── Below the workbench ── */
+section{padding:64px 0 0}
+h2.h{margin:0 0 6px;font:600 clamp(24px,2.6vw,30px)/1.15 var(--display);letter-spacing:-.015em}
+.sub{margin:0 0 24px;color:var(--muted);max-width:62ch}
+.gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:36px 28px}
+.spec-stage{position:relative;height:124px;transform:translateZ(0);pointer-events:none}
+.spec[data-d="neumorphic"] .spec-stage{background:#e6e9ef;border-radius:14px}
+:root[data-theme="dark"] .spec[data-d="neumorphic"] .spec-stage{background:#2a2e37}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .spec[data-d="neumorphic"] .spec-stage{background:#2a2e37}}
+.spec-text{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-top:6px}
+.spec h3{margin:0;font:600 16px var(--body)}
+.spec p{margin:2px 0 0;font-size:13.5px;color:var(--muted)}
+.spec .try{flex:none;border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:6px 11px;font-weight:600;font-size:13px;cursor:pointer}
+.spec .try:hover{border-color:var(--brand);color:var(--brand)}
+.spec[aria-current="true"] .try{background:var(--brand);border-color:var(--brand);color:var(--brand-ink)}
+
+.code-head{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:16px}
+.code-head .sub{margin:0}
+.code-switch{border-color:var(--line)}
+.code-switch button{color:var(--muted)}
+.code-switch button:hover{color:var(--ink)}
+.code-switch button[aria-pressed="true"]{background:var(--ink);color:var(--surface)}
+.codebox{position:relative}
+pre{margin:0;background:#131722;color:#d6dbe6;border:1px solid var(--line);border-radius:12px;padding:20px 22px;overflow-x:auto;font:13px/1.65 var(--mono);tab-size:2}
+pre .k{color:#9aa8ff}pre .s{color:#9fe0b4}pre .c{color:#7a8299}
+#copyCode{position:absolute;top:12px;right:12px;border:1px solid #394055;background:#1f2430;color:#d6dbe6;border-radius:7px;padding:6px 10px;font-weight:600;font-size:12.5px;cursor:pointer}
+#copyCode:hover{background:#2a3040}
+
+/* Feature demos: explanation and buttons beside a small app the toasts land on, code underneath */
+.feature{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);grid-template-areas:"text stage" "code code";gap:20px 32px;padding:32px 0;border-top:1px solid var(--line)}
+.feature:first-of-type{border-top:0;padding-top:8px}
+.f-text{grid-area:text}
+.f-text h3{margin:0 0 6px;font:600 19px/1.3 var(--body)}
+.f-text p{margin:0;color:var(--muted);max-width:56ch}
+.f-text code{font:13px var(--mono);color:var(--ink)}
+.demo-btns{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:18px}
+.btn{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:8px 13px;font-weight:600;font-size:14px;cursor:pointer}
+.btn:hover{border-color:var(--brand);color:var(--brand)}
+.btn.primary{background:var(--brand);border-color:var(--brand);color:var(--brand-ink)}
+.check{display:inline-flex;align-items:center;gap:7px;font-size:14px;margin-left:4px;cursor:pointer}
+.check input{accent-color:var(--brand)}
+.f-status{min-height:1.5em;margin:10px 0 0;font-size:13.5px;color:var(--muted)}
+.mini{--m-bg:#ffffff;--m-line:#e8ebf1;grid-area:stage;position:relative;height:250px;border:1px solid var(--line);border-radius:12px;background:var(--m-bg);transform:translateZ(0);overflow:hidden;padding:18px}
+.mini[data-theme="dark"]{--m-bg:#14171f;--m-line:#252a36}
+.mini[data-d="neumorphic"]{--m-bg:#e6e9ef}
+.mini[data-d="neumorphic"][data-theme="dark"]{--m-bg:#2a2e37}
+.mini i{display:block;height:10px;border-radius:5px;background:var(--m-line);margin-bottom:14px}
+.mini i:nth-child(1){width:38%;height:14px;margin-bottom:22px}
+.mini i:nth-child(2){width:86%}.mini i:nth-child(3){width:72%}.mini i:nth-child(4){width:80%}.mini i:nth-child(5){width:54%}
+.f-code{grid-area:code;min-width:0}
+.f-code pre{font-size:12.5px;padding:16px 18px}
+.proof{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:28px}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:22px 24px}
+.panel h3{margin:0 0 4px;font:600 17px var(--body)}
+.panel .sub{margin-bottom:18px;font-size:14px}
+.bars{display:grid;gap:12px;margin:0;padding:0;list-style:none}
+.bar{position:relative;display:grid;grid-template-columns:160px minmax(0,1fr);align-items:center;gap:12px;font-size:14px}
+.bar-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bar-track{display:flex;align-items:center;gap:8px;min-width:0}
+.bar-fill{height:18px;border-radius:0 4px 4px 0;background:var(--bar-other);flex:none}
+.bar[data-me] .bar-fill{background:var(--bar)}
+.bar[data-me] .bar-name{font-weight:600}
+.bar-val{font-variant-numeric:tabular-nums;white-space:nowrap}
+.bar:hover .bar-fill,.bar:focus-within .bar-fill{filter:brightness(1.12)}
+.tip{position:absolute;left:0;bottom:calc(100% + 6px);z-index:2;width:max-content;max-width:min(260px,70vw);background:var(--ink);color:var(--bg);border-radius:8px;padding:8px 10px;font-size:12.5px;line-height:1.45;pointer-events:none;visibility:hidden;opacity:0;transition:opacity .12s}
+.bar:hover .tip,.bar:focus-within .tip{visibility:visible;opacity:1}
+.bar-hit{position:absolute;inset:-6px 0;width:100%;border:0;border-radius:6px;background:transparent;cursor:default}
+.note{margin:16px 0 0;font-size:13px;color:var(--muted)}
+details.table{margin-top:14px;font-size:13.5px}
+details.table summary{cursor:pointer;color:var(--muted)}
+.t{width:100%;border-collapse:collapse;margin-top:10px;font-variant-numeric:tabular-nums}
+.t th,.t td{text-align:right;padding:6px 8px;border-bottom:1px solid var(--line)}
+.t th:first-child,.t td:first-child{text-align:left}
+.t th{font-weight:600;color:var(--muted);font-size:12.5px}
+.checks{margin:0;padding:0;list-style:none;display:grid;gap:14px}
+.checks li{display:grid;grid-template-columns:22px minmax(0,1fr);gap:10px;align-items:start;font-size:14px}
+.checks b{display:block;font-weight:600}
+.checks span{color:var(--muted)}
+.mark{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:700;margin-top:1px}
+.mark.ok{background:#dff3e6;color:#0f6b34}
+.mark.todo{background:#fdf0d5;color:#8a5a00}
+:root[data-theme="dark"] .mark.ok{background:#173524;color:#7ee2a2}
+:root[data-theme="dark"] .mark.todo{background:#3a2c10;color:#fbcf6a}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .mark.ok{background:#173524;color:#7ee2a2}:root:not([data-theme="light"]) .mark.todo{background:#3a2c10;color:#fbcf6a}}
+
+footer{margin-top:72px;border-top:1px solid var(--line);padding:24px 0 40px;font-size:14px;color:var(--muted)}
+footer .wrap{display:flex;flex-wrap:wrap;gap:10px 24px;align-items:center}
+footer .visits{margin-left:auto}
+
+@media (max-width:1000px){
+  .bench-grid{grid-template-columns:minmax(0,1fr)}
+  /* On small screens the app stays in view while you change the options below it */
+  .window{position:sticky;top:8px;z-index:5}
+  .app{height:min(46vh,380px)}
+  .controls{columns:2 260px;column-gap:24px}
+  .field,.more,.actions{break-inside:avoid}
+  .proof{grid-template-columns:minmax(0,1fr)}
+  .feature{grid-template-columns:minmax(0,1fr);grid-template-areas:"text" "stage" "code"}
+}
+@media (max-width:640px){
+  .wrap{padding:0 16px}
+  .topbar{gap:12px 16px}
+  .brand{font-size:24px}
+  .brand img{width:26px;height:26px}
+  .links{margin-left:0;order:3;width:100%}
+  .topbar .switch{margin-left:auto}
+  .switch button{padding:6px 10px}
+  .intro{margin:24px 0 22px}
+  .app{grid-template-columns:minmax(0,1fr)}
+  .app-side{display:none}
+  .app-main{padding:14px}
+  .files th:nth-child(3),.files td:nth-child(3){display:none}
+  .window-bar .url{max-width:none}
+  pre{white-space:pre-wrap;overflow-wrap:anywhere;padding-top:48px}
+  .f-code pre{padding-top:16px}
+  .mini{height:220px}
+  .bar{grid-template-columns:118px minmax(0,1fr);font-size:13px}
+  /* A swipeable row instead of 15 stacked previews */
+  .gallery{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:84%;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:12px;margin:0 -16px;padding-inline:16px;scroll-padding-inline:16px}
+  .spec{scroll-snap-align:start}
+  section{padding-top:48px}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.tip{transition:none}}
 </style>
 </head>
 <script data-goatcounter="https://toastcraft.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 <body>
-<div class="wrap">
-  <header>
-    <div>
-      <h1><img class="mark" src="favicon.svg" alt="">toastcraft</h1>
-      <p class="lede">Toast notifications with 15 built-in designs, for plain JavaScript and Angular. Pick a design, tune the options, and copy the code for your framework.</p>
-    </div>
-    <div class="side">
-      <nav class="links"><!--LINKS--></nav>
-      <div class="fw" role="group" aria-label="Framework">
+<header class="bench">
+  <div class="wrap">
+    <div class="topbar">
+      <h1 class="brand"><img src="favicon.svg" alt="">toastcraft</h1>
+      <nav class="links" aria-label="Project"><!--LINKS--></nav>
+      <div class="switch" role="group" aria-label="Framework">
         <button type="button" data-fw="js">JavaScript</button>
         <button type="button" data-fw="angular">Angular</button>
       </div>
-      <div class="install"><span id="installCmd">npm i toastcraft</span><button type="button" id="copyInstall">Copy</button></div>
-      <p class="fw-note" id="fwNote" hidden>For Angular 18 to 22. Coming from <span class="nw">ngx-toastr</span>? <a href="migrate-from-ngx-toastr/">Read the migration guide</a>.</p>
-      <p class="visits" id="visits" hidden></p>
     </div>
-  </header>
 
-  <div class="layout">
-    <main>
-      <h2>Designs</h2>
-      <p class="sub">Click a design to select it and show a toast.</p>
-      <div class="grid" id="grid"></div>
+    <div class="intro">
+      <div>
+        <p class="pitch">Toast notifications with 15 designs, for JavaScript and Angular.</p>
+        <p class="pitch-sub">Change the options and watch the toasts land on the app below, then copy the code. Adds 11 KB to an Angular build, with no accessibility violations found. <a href="#proof">See how it was measured</a>.</p>
+      </div>
+      <div class="get">
+        <div class="install"><span id="installCmd">npm i toastcraft</span><button type="button" id="copyInstall">Copy</button></div>
+        <p class="fw-note" id="fwNote" hidden>Angular 18 to 22. Coming from <span class="nw">ngx-toastr</span>? <a href="migrate-from-ngx-toastr/">Switch with one command</a>.</p>
+      </div>
+    </div>
 
-      <div class="code">
-        <div class="code-head">
-          <div>
-            <h2>Your code</h2>
-            <p class="sub" id="codeSub">Updates as you change the options.</p>
+    <div class="bench-grid">
+      <div class="window">
+        <div class="window-bar" aria-hidden="true"><span class="url">larder.app/files</span></div>
+        <div class="app" id="app" role="region" aria-label="Example app">
+          <div class="app-side">
+            <div class="app-logo">Larder</div>
+            <div class="app-nav" aria-current="page">Files</div>
+            <div class="app-nav">Shared with me</div>
+            <div class="app-nav">Trash</div>
+            <div class="storage">4.6 of 5 GB used<div class="meter"><span></span></div></div>
           </div>
-          <div class="fw" role="group" aria-label="Code framework">
-            <button type="button" data-fw="js">JavaScript</button>
-            <button type="button" data-fw="angular">Angular</button>
+          <div class="app-main">
+            <div class="app-head"><h2>Files</h2><button type="button" class="app-btn" id="appBtn">Save changes</button></div>
+            <table class="files">
+              <thead><tr><th scope="col">Name</th><th scope="col">Size</th><th scope="col">Modified</th></tr></thead>
+              <tbody>
+                <tr><td><span class="ext">PDF</span>report.pdf</td><td>2.4 MB</td><td>Today</td></tr>
+                <tr><td><span class="ext">XLSX</span>budget-2027.xlsx</td><td>318 KB</td><td>Yesterday</td></tr>
+                <tr><td><span class="ext">JPG</span>team-offsite.jpg</td><td>4.1 MB</td><td>2 Dec</td></tr>
+                <tr><td><span class="ext">MD</span>launch-notes.md</td><td>12 KB</td><td>28 Nov</td></tr>
+                <tr><td><span class="ext">ZIP</span>brand-assets.zip</td><td>86 MB</td><td>21 Nov</td></tr>
+                <tr><td><span class="ext">PDF</span>contract-signed.pdf</td><td>1.2 MB</td><td>14 Nov</td></tr>
+              </tbody>
+            </table>
           </div>
         </div>
-        <div class="codebox"><pre id="code"></pre><button type="button" id="copyCode">Copy code</button></div>
       </div>
-    </main>
 
-    <aside aria-label="Options">
-      <fieldset><legend>Type</legend><div class="seg" id="types"></div></fieldset>
-      <fieldset><legend>Position</legend><div class="pos" id="pos"></div></fieldset>
-      <fieldset><legend>Theme</legend><div class="seg" id="themes"></div></fieldset>
-      <fieldset><legend>Animation</legend><div class="seg" id="anims"></div></fieldset>
-      <fieldset>
-        <div class="row"><label class="lbl" for="dur">Duration</label><output id="durOut"></output></div>
-        <input type="range" id="dur" min="0" max="12000" step="500" value="4000">
-      </fieldset>
-      <fieldset>
-        <label class="lbl" for="title">Message</label>
-        <input type="text" id="title" value="Changes saved">
-      </fieldset>
-      <fieldset class="toggles">
-        <label><input type="checkbox" id="description" checked> Description</label>
-        <label><input type="checkbox" id="actions"> Actions</label>
-        <label><input type="checkbox" id="progress" checked> Progress bar</label>
-        <label><input type="checkbox" id="dismissible" checked> Close button</label>
-        <label><input type="checkbox" id="pauseOnHover" checked> Pause on hover</label>
-        <label><input type="checkbox" id="swipeToDismiss" checked> Swipe to dismiss</label>
-        <label><input type="checkbox" id="closeOnClick"> Close on click</label>
-        <label><input type="checkbox" id="newestOnTop" checked> Newest at edge</label>
-        <label><input type="checkbox" id="stacked"> Stacked mode</label>
-      </fieldset>
-      <fieldset>
-        <label class="lbl" for="max">Max visible per position</label>
-        <input type="number" id="max" min="1" max="10" value="4">
-      </fieldset>
-      <div class="fire">
-        <button type="button" class="primary" id="show">Show toast</button>
-        <button type="button" id="promise">Promise toast</button>
-        <button type="button" id="clear">Dismiss all</button>
-      </div>
-    </aside>
+      <form class="controls" id="controls" aria-label="Options" onsubmit="return false">
+        <h2>Options</h2>
+        <div class="field">
+          <label for="design">Design</label>
+          <select id="design"></select>
+        </div>
+        <fieldset class="field"><legend>Type</legend><div class="chips" id="types"></div></fieldset>
+        <fieldset class="field"><legend>Position</legend><div class="where" id="pos"></div></fieldset>
+        <fieldset class="field"><legend>Theme</legend><div class="chips" id="themes"></div></fieldset>
+        <div class="field">
+          <div class="row"><label class="lbl" for="dur">Duration</label><output id="durOut" for="dur"></output></div>
+          <input type="range" id="dur" min="0" max="12000" step="500" value="4000">
+        </div>
+        <fieldset class="field toggles"><legend class="lbl" style="grid-column:1/-1">Show</legend>
+          <label><input type="checkbox" id="description" checked> Description</label>
+          <label><input type="checkbox" id="actions"> Buttons</label>
+          <label><input type="checkbox" id="progress" checked> Progress bar</label>
+          <label><input type="checkbox" id="dismissible" checked> Close button</label>
+        </fieldset>
+        <details class="more">
+          <summary>More options</summary>
+          <div class="field">
+            <label for="title">Title</label>
+            <input type="text" id="title" value="Changes saved">
+          </div>
+          <fieldset class="field"><legend>Animation</legend><div class="chips" id="anims"></div></fieldset>
+          <fieldset class="field toggles"><legend class="lbl" style="grid-column:1/-1">Behavior</legend>
+            <label><input type="checkbox" id="pauseOnHover" checked> Pause on hover</label>
+            <label><input type="checkbox" id="swipeToDismiss" checked> Swipe to dismiss</label>
+            <label><input type="checkbox" id="closeOnClick"> Close on click</label>
+            <label><input type="checkbox" id="newestOnTop" checked> Newest at edge</label>
+            <label><input type="checkbox" id="stacked"> Stack toasts</label>
+          </fieldset>
+          <div class="field">
+            <label for="max">Most toasts at once, per position</label>
+            <input type="number" id="max" min="1" max="10" value="4">
+          </div>
+        </details>
+        <div class="actions">
+          <button type="button" class="go" id="show">Show toast</button>
+          <button type="button" id="promise">Promise toast</button>
+          <button type="button" id="clear">Dismiss all</button>
+        </div>
+        <p class="hint">Press <kbd>Alt</kbd> + <kbd>T</kbd> to move focus to the newest toast.</p>
+      </form>
+    </div>
   </div>
-</div>
+</header>
+
+<main class="wrap">
+  <section id="designs" aria-labelledby="designs-h">
+    <h2 class="h" id="designs-h">15 designs, one API</h2>
+    <p class="sub">The same toast in every design. Your app only ships the designs it imports, 0.1 to 0.5 KB each.</p>
+    <div class="gallery" id="gallery"></div>
+  </section>
+
+  <section id="get-code" aria-labelledby="code-h">
+    <div class="code-head">
+      <div>
+        <h2 class="h" id="code-h">Your code</h2>
+        <p class="sub" id="codeSub">Matches the options above.</p>
+      </div>
+      <div class="switch code-switch" role="group" aria-label="Code framework">
+        <button type="button" data-fw="js">JavaScript</button>
+        <button type="button" data-fw="angular">Angular</button>
+      </div>
+    </div>
+    <div class="codebox"><pre id="code" tabindex="0" aria-label="Generated code"></pre><button type="button" id="copyCode">Copy code</button></div>
+  </section>
+
+  <section id="features" aria-labelledby="features-h">
+    <h2 class="h" id="features-h">Beyond a single message</h2>
+    <p class="sub">Each demo runs the library on this page, in the design you picked above. The code shows how you’d write it in your app.</p>
+
+    <article class="feature" aria-labelledby="f1-h">
+      <div class="f-text">
+        <h3 id="f1-h">Track a request from start to finish</h3>
+        <p>One toast shows the loading state, then turns into a success or an error. In Angular, <code>track()</code> does the same for an Observable, and unsubscribing early removes the toast.</p>
+        <div class="demo-btns">
+          <button type="button" class="btn primary" id="f1-go">Upload report</button>
+          <label class="check"><input type="checkbox" id="f1-fail"> Make it fail</label>
+        </div>
+      </div>
+      <div class="mini" id="f1-stage"><i aria-hidden="true"></i><i aria-hidden="true"></i><i aria-hidden="true"></i><i aria-hidden="true"></i><i aria-hidden="true"></i></div>
+      <div class="f-code"><pre data-code="promise" tabindex="0" aria-label="Code for tracking a request"></pre></div>
+    </article>
+
+    <article class="feature" aria-labelledby="f2-h">
+      <div class="f-text">
+        <h3 id="f2-h">Put your own component in a toast</h3>
+        <p>Show anything inside a toast: buttons, a form, a progress bar. In Angular, pass a component and inject <code>ToastRef</code> to close or replace the toast from inside it. The component keeps its state when the toast updates.</p>
+        <div class="demo-btns">
+          <button type="button" class="btn primary" id="f2-go">Show invite</button>
+        </div>
+      </div>
+      <div class="mini" id="f2-stage"><i aria-hidden="true"></i><i aria-hidden="true"></i><i aria-hidden="true"></i><i aria-hidden="true"></i><i aria-hidden="true"></i></div>
+      <div class="f-code"><pre data-code="component" tabindex="0" aria-label="Code for a component toast"></pre></div>
+    </article>
+
+    <article class="feature" aria-labelledby="f3-h">
+      <div class="f-text">
+        <h3 id="f3-h">Turn failed requests into readable errors</h3>
+        <p>In Angular, one interceptor shows a toast for every failed HttpClient request, with a plain message for each status. Ten requests failing at once show one toast, not ten, and your own error handling still runs.</p>
+        <div class="demo-btns" role="group" aria-label="Simulate a failed request">
+          <button type="button" class="btn" data-status="0">Go offline</button>
+          <button type="button" class="btn" data-status="404">404</button>
+          <button type="button" class="btn" data-status="500">500</button>
+          <button type="button" class="btn primary" id="f3-burst">10 failures at once</button>
+        </div>
+        <p class="f-status" id="f3-status"></p>
+      </div>
+      <div class="mini" id="f3-stage"><i aria-hidden="true"></i><i aria-hidden="true"></i><i aria-hidden="true"></i><i aria-hidden="true"></i><i aria-hidden="true"></i></div>
+      <div class="f-code"><pre data-code="http" tabindex="0" aria-label="Code for HTTP error toasts"></pre></div>
+    </article>
+  </section>
+
+  <section id="proof" aria-labelledby="proof-h">
+    <h2 class="h" id="proof-h">Measured, not claimed</h2>
+    <p class="sub">Both checks can be re-run from the repository, and the results are published whether they look good or bad.</p>
+    <div class="proof">
+      <div class="panel">
+        <h3>Size added to an Angular app</h3>
+        <p class="sub">Gzipped JavaScript and CSS each library adds to an Angular 22 production build, set up the way its own README says, showing one toast.</p>
+        <ul class="bars" id="bars"></ul>
+        <details class="table">
+          <summary>Show the numbers as a table</summary>
+          <table class="t" id="sizeTable">
+            <thead><tr><th scope="col">Library</th><th scope="col">JS, minified</th><th scope="col">CSS</th><th scope="col">Gzip</th><th scope="col">Brotli</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </details>
+        <p class="note">Measured 3 December 2026 with Angular 22.3. <a href="https://github.com/AnantDuhan/toastcraft/tree/main/bench/size">Method and code</a></p>
+      </div>
+      <div class="panel">
+        <h3>Accessibility</h3>
+        <p class="sub">Every design, in light and dark mode, checked in Chromium.</p>
+        <ul class="checks">
+          <li><span class="mark ok" aria-hidden="true">✓</span><div><b>0 axe violations</b><span>WCAG 2.2 A and AA, 15 designs, 6 toast types, light and dark</span></div></li>
+          <li><span class="mark ok" aria-hidden="true">✓</span><div><b>720 of 720 text samples pass contrast</b><span>Measured against the pixels behind the text, so gradients and blur count</span></div></li>
+          <li><span class="mark ok" aria-hidden="true">✓</span><div><b>17 of 17 keyboard and screen-reader checks</b><span>Announcements, <kbd style="border-color:var(--line)">Alt</kbd> + <kbd style="border-color:var(--line)">T</kbd>, focus returning after a toast closes, reduced motion</span></div></li>
+          <li><span class="mark todo" aria-hidden="true">!</span><div><b>VoiceOver and NVDA: not tested yet</b><span>Needs a person with a screen reader. <a href="https://github.com/AnantDuhan/toastcraft/blob/main/ACCESSIBILITY.md#screen-reader-testing">Help test it in 15 minutes</a></span></div></li>
+        </ul>
+        <p class="note">The audit found real problems in 0.2.1, all fixed in 0.3.0. <a href="https://github.com/AnantDuhan/toastcraft/blob/main/ACCESSIBILITY.md">Full results</a></p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <a href="migrate-from-ngx-toastr/">Migrate from ngx-toastr</a>
+    <a href="https://github.com/AnantDuhan/toastcraft">GitHub</a>
+    <a href="https://github.com/AnantDuhan/toastcraft/discussions">Questions</a>
+    <span>MIT license</span>
+    <span class="visits" id="visits" hidden></span>
+  </div>
+</footer>
 
 <script>/*BUNDLE*/</script>
 <script>
@@ -189,20 +476,51 @@ const TYPES = ['success', 'error', 'warning', 'info', 'default', 'loading'];
 const POS = ['top-left', 'top-center', 'top-right', 'bottom-left', 'bottom-center', 'bottom-right'];
 const THEMES = ['auto', 'light', 'dark'];
 const ANIMS = ['slide', 'fade', 'pop', 'bounce', 'flip', 'none'];
+// What the example app's button says, so the toast matches the action that caused it
 const COPY = {
-  success: ['Changes saved', 'Your profile is up to date.'],
-  error: ['Upload failed', 'The file is larger than 10 MB. Choose a smaller file.'],
-  warning: ['Storage almost full', '92% of your 5 GB is used.'],
-  info: ['New version available', 'Reload the page to update.'],
-  default: ['Message sent', 'Priya will see it next time she opens the app.'],
-  loading: ['Uploading report.pdf', 'This can take a few seconds.'],
+  success: { action: 'Save changes', title: 'Changes saved', desc: 'Your files are up to date.' },
+  error: { action: 'Upload file', title: 'Upload failed', desc: 'brand-assets.zip is over the 50 MB limit.' },
+  warning: { action: 'Upload file', title: 'Storage almost full', desc: '4.6 of your 5 GB is used.' },
+  info: { action: 'Check for updates', title: 'New version available', desc: 'Reload the page to update.' },
+  default: { action: 'Share file', title: 'Link copied', desc: 'Anyone with the link can view report.pdf.' },
+  loading: { action: 'Upload file', title: 'Uploading report.pdf', desc: 'This can take a few seconds.' },
 };
-const PREVIEW = {
-  success: 'Profile updated.', error: 'File is over 10 MB.', warning: '92% of 5 GB used.',
-  info: 'Reload to update.', default: 'Priya will see it soon.', loading: 'A few seconds left.',
+const SHORT = {
+  success: 'Your files are up to date.', error: 'File is over 50 MB.', warning: '4.6 of 5 GB used.',
+  info: 'Reload to update.', default: 'Anyone with the link can view.', loading: 'A few seconds left.',
 };
+const DESC = {
+  minimal: 'Clean white card. The default, always included.',
+  pastel: 'Soft cards tinted with each type’s color.',
+  glass: 'Frosted, see-through glass.',
+  neon: 'Dark card with glowing edges.',
+  brutalist: 'Thick borders, hard shadows, monospace.',
+  material: 'A Material Design snackbar.',
+  island: 'A dark pill, like a phone’s dynamic island.',
+  terminal: 'A terminal window with a blinking cursor.',
+  classic: 'A Windows 95 dialog.',
+  gradient: 'A bold gradient in each type’s color.',
+  outline: 'White card with a colored outline.',
+  paper: 'A hand-drawn paper note.',
+  neumorphic: 'Soft shapes with inner and outer shadows.',
+  stripe: 'Clean card with a colored stripe.',
+  editorial: 'Newspaper type with small-caps labels.',
+};
+const SIZES = [
+  { name: 'ngx-toastcraft', v: '0.4.0', me: true, js: 33.7, css: 0, gzip: 11.0, brotli: 9.8 },
+  { name: 'ngx-toastr', v: '20.0.5', js: 52.1, css: 5.2, gzip: 18.4, brotli: 16.0 },
+  { name: 'ngx-sonner', v: '3.1.0', js: 87.0, css: 0, gzip: 25.2, brotli: 22.0 },
+  { name: '@ngxpert/hot-toast', v: '7.0.0', js: 96.1, css: 18.4, gzip: 31.2, brotli: 27.0 },
+];
 const DEFAULTS = { position: 'top-right', design: 'minimal', theme: 'auto', animation: 'slide', duration: 4000,
   progress: false, stacked: false, dismissible: true, pauseOnHover: true, swipeToDismiss: true, closeOnClick: false, newestOnTop: true, maxVisible: 5 };
+const INSTALL = { js: 'npm i toastcraft', angular: 'ng add ngx-toastcraft' };
+const LINKS = {
+  js: { npm: 'https://www.npmjs.com/package/toastcraft', docs: 'https://github.com/AnantDuhan/toastcraft#readme' },
+  angular: { npm: 'https://www.npmjs.com/package/ngx-toastcraft', docs: 'https://github.com/AnantDuhan/toastcraft/tree/main/angular/projects/ngx-toastcraft#readme' },
+};
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
+const darkQuery = matchMedia('(prefers-color-scheme: dark)');
 
 const state = { type: 'success', position: 'top-right', design: 'glass', theme: 'auto', animation: 'slide', fw: 'js' };
 try {
@@ -210,57 +528,216 @@ try {
   if (saved === 'js' || saved === 'angular') state.fw = saved;
 } catch {}
 if (location.hash === '#angular') state.fw = 'angular';
-const INSTALL = { js: 'npm i toastcraft', angular: 'ng add ngx-toastcraft' };
-const LINKS = {
-  js: { npm: 'https://www.npmjs.com/package/toastcraft', docs: 'https://github.com/AnantDuhan/toastcraft#readme' },
-  angular: { npm: 'https://www.npmjs.com/package/ngx-toastcraft', docs: 'https://github.com/AnantDuhan/toastcraft/tree/main/angular/projects/ngx-toastcraft#readme' },
-};
-document.querySelectorAll('[data-fw]').forEach((b) => b.addEventListener('click', () => {
-  state.fw = b.dataset.fw;
-  try { localStorage.setItem('toastcraft-fw', state.fw); } catch {}
-  sync();
-}));
 
-function seg(el, items, key, onPick) {
+// Toasts from the options land inside the example app
+const app = $('app');
+const appToast = createToaster({ container: app, width: 'min(340px, calc(100% - 24px))', offset: { x: 14, y: 14 } });
+
+/* ── Options ── */
+function chips(el, items, key, onPick) {
   items.forEach((v) => {
     const b = document.createElement('button');
     b.type = 'button'; b.textContent = v; b.dataset.v = v;
-    b.addEventListener('click', () => { state[key] = v; sync(); onPick && onPick(v); });
+    b.addEventListener('click', () => { state[key] = v; onPick && onPick(v); sync(); });
     el.appendChild(b);
   });
 }
-seg($('types'), TYPES, 'type', (v) => { $('title').value = COPY[v][0]; renderCode(); });
-seg($('themes'), THEMES, 'theme', () => { document.documentElement.dataset.theme = state.theme === 'auto' ? '' : state.theme; });
-seg($('anims'), ANIMS, 'animation');
-POS.forEach((p, i) => {
-  if (i === 3) { const g = document.createElement('span'); g.className = 'gap'; $('pos').appendChild(g); }
+chips($('types'), TYPES, 'type', (v) => { $('title').value = COPY[v].title; });
+chips($('themes'), THEMES, 'theme');
+chips($('anims'), ANIMS, 'animation');
+POS.forEach((p) => {
   const b = document.createElement('button');
   b.type = 'button'; b.dataset.v = p; b.setAttribute('aria-label', p.replace('-', ' '));
   b.addEventListener('click', () => { state.position = p; sync(); });
   $('pos').appendChild(b);
 });
+builtInDesigns.forEach((d) => $('design').add(new Option(d, d)));
+$('design').addEventListener('change', (e) => { state.design = e.target.value; sync(); fire(); });
 
-// Design tiles, each with a live static preview rendered by its own toaster
+/* ── Gallery: every design showing the same toast ── */
 builtInDesigns.forEach((d) => {
-  const tile = document.createElement('button');
-  tile.type = 'button'; tile.className = 'tile'; tile.dataset.d = d; tile.dataset.v = d;
-  tile.innerHTML = `<div class="stage"></div><div class="tile-name">${d}</div>`;
-  tile.addEventListener('click', () => { state.design = d; sync(); fire(); });
-  $('grid').appendChild(tile);
-  const t = createToaster({ container: tile.querySelector('.stage'), design: d, animation: 'none', position: 'top-left',
-    offset: { x: 12, y: d === 'terminal' || d === 'classic' ? 10 : 18 }, width: 'calc(100% - 24px)', duration: 0, dismissible: true, toastDefaults: { ariaLive: 'off' } });
-  tile._preview = t;
+  const spec = document.createElement('article');
+  spec.className = 'spec'; spec.dataset.d = d;
+  // Previews are pictures: inert keeps their close buttons out of the tab order and away from screen readers
+  spec.innerHTML = `<div class="spec-stage" inert></div><div class="spec-text"><div><h3>${d}</h3><p>${DESC[d] || ''}</p></div><button type="button" class="try">Try ${d}</button></div>`;
+  spec.querySelector('.try').addEventListener('click', () => {
+    state.design = d; sync();
+    document.querySelector('.window').scrollIntoView({ behavior: reduceMotion.matches ? 'auto' : 'smooth', block: 'center' });
+    setTimeout(fire, reduceMotion.matches ? 0 : 450);
+  });
+  $('gallery').appendChild(spec);
+  spec._preview = createToaster({ container: spec.querySelector('.spec-stage'), design: d, animation: 'none', position: 'top-left',
+    offset: { x: d === 'neumorphic' ? 10 : 0, y: d === 'neumorphic' ? 12 : 4 }, width: d === 'neumorphic' ? 'calc(100% - 20px)' : '100%',
+    duration: 0, dismissible: true, hotkey: false, toastDefaults: { ariaLive: 'off' } });
 });
 function renderPreviews() {
-  document.querySelectorAll('.tile').forEach((tile) => {
-    const t = tile._preview;
+  document.querySelectorAll('.spec').forEach((spec) => {
+    const t = spec._preview;
     t.configure({ theme: state.theme });
-    const title = COPY[state.type][0];
     t.dismiss();
-    setTimeout(() => t(title, { id: 'p', type: state.type, description: PREVIEW[state.type] }), 0);
+    setTimeout(() => t(COPY[state.type].title, { id: 'p', type: state.type, description: SHORT[state.type] }), 0);
   });
 }
 
+/* ── Feature demos ── */
+// Each demo has its own small app, so its toasts appear next to it
+const minis = [['f1-stage', 'Request demo'], ['f2-stage', 'Component demo'], ['f3-stage', 'HTTP error demo']].map(([id, label]) => {
+  const el = $(id);
+  return { el, t: createToaster({ container: el, ariaLabel: `${label} notifications`, position: 'bottom-right', width: 'min(320px, calc(100% - 24px))', offset: { x: 12, y: 12 } }) };
+});
+const [promiseDemo, componentDemo, httpDemo] = minis.map((m) => m.t);
+
+$('f1-go').addEventListener('click', () => {
+  const fail = $('f1-fail').checked;
+  promiseDemo.promise(new Promise((res, rej) => setTimeout(() => (fail ? rej(new Error('Network error')) : res({ name: 'report.pdf' })), 1800)), {
+    loading: { title: 'Uploading report.pdf', description: 'This can take a few seconds.' },
+    success: (file) => ({ title: `Uploaded ${file.name}`, description: 'It’s ready to share.' }),
+    error: { title: 'Upload failed', description: 'Check your connection, then try again.' },
+  }).catch(() => {});
+});
+
+$('f2-go').addEventListener('click', () => {
+  componentDemo.custom((el, ctx) => {
+    el.innerHTML = '<div class="tc-title">Priya invited you to Launch notes</div>'
+      + '<div class="tc-desc">You’ll be able to edit and comment.</div>'
+      + '<div class="tc-actions"><button type="button" class="tc-action" data-variant="primary">Accept</button>'
+      + '<button type="button" class="tc-action" data-variant="secondary">Decline</button></div>';
+    const [accept, decline] = el.querySelectorAll('button');
+    accept.addEventListener('click', () => ctx.replace({ type: 'success', title: 'You joined Launch notes', duration: 4000 }));
+    decline.addEventListener('click', () => ctx.dismiss());
+  }, { duration: 0 });
+});
+
+// The messages ngx-toastcraft's interceptor shows for each status
+const HTTP_MESSAGES = {
+  0: { title: 'Can’t reach the server', description: 'Check your connection and try again.' },
+  404: { title: 'Not found', description: 'The requested item no longer exists.' },
+  500: { title: 'Server error', description: 'Try again in a moment.' },
+};
+// Same id per status: a second failure updates the toast instead of stacking another
+const httpError = (status) => httpDemo.error({ ...HTTP_MESSAGES[status], id: `http-${status}` });
+document.querySelectorAll('[data-status]').forEach((b) => b.addEventListener('click', () => {
+  httpError(+b.dataset.status);
+  $('f3-status').textContent = '';
+}));
+$('f3-burst').addEventListener('click', () => {
+  for (let i = 0; i < 10; i++) httpError(0);
+  const shown = document.querySelectorAll('#f3-stage .tc-toast').length;
+  $('f3-status').textContent = `10 requests failed, ${shown} toast${shown === 1 ? '' : 's'} shown.`;
+});
+
+const FEATURE_CODE = {
+  promise: {
+    js: `import { toast } from 'toastcraft';
+
+toast.promise(uploadReport(), {
+  loading: 'Uploading report.pdf',
+  success: (file) => \`Uploaded \${file.name}\`,
+  error: 'Upload failed',
+});`,
+    angular: `import { ToastService } from 'ngx-toastcraft';
+
+export class ReportsComponent {
+  private http = inject(HttpClient);
+  private toast = inject(ToastService);
+
+  upload(form: FormData) {
+    this.http.post<Report>('/api/reports', form).pipe(
+      this.toast.track({
+        loading: 'Uploading report.pdf',
+        success: (report) => \`Uploaded \${report.name}\`,
+        error: 'Upload failed',
+      }),
+    ).subscribe();
+  }
+}`,
+  },
+  component: {
+    js: `import { toast } from 'toastcraft';
+
+toast.custom((el, ctx) => {
+  el.innerHTML = \`
+    <div class="tc-title">Priya invited you to Launch notes</div>
+    <button class="accept">Accept</button>\`;
+  el.querySelector('.accept').onclick = () =>
+    ctx.replace({ type: 'success', title: 'You joined Launch notes' });
+}, { duration: 0 });`,
+    angular: `import { ToastRef, ToastService } from 'ngx-toastcraft';
+
+@Component({
+  selector: 'app-invite-toast',
+  template: \`
+    <strong>{{ name() }} invited you to Launch notes</strong>
+    <button (click)="accept()">Accept</button>
+  \`,
+})
+export class InviteToast {
+  name = input.required<string>();
+  private toastRef = inject(ToastRef);
+
+  accept() {
+    this.toastRef.replace({ type: 'success', title: 'You joined Launch notes' });
+  }
+}
+
+// anywhere in your app
+this.toast.component(InviteToast, { inputs: { name: 'Priya' }, duration: 0 });`,
+  },
+  http: {
+    js: `import { toast } from 'toastcraft';
+
+// toastcraft has no HTTP layer, so call it from your own fetch wrapper.
+// One id per status: ten failures at once show one toast.
+export async function api(url, init) {
+  try {
+    const res = await fetch(url, init);
+    if (!res.ok) toast.error('Server error', { id: \`http-\${res.status}\` });
+    return res;
+  } catch (err) {
+    toast.error('Can’t reach the server', { id: 'http-0' });
+    throw err;
+  }
+}`,
+    angular: `// app.config.ts
+import { provideHttpClient, withInterceptors } from '@angular/common/http';
+import { SKIP_ERROR_TOAST, toastcraftHttpErrors } from 'ngx-toastcraft';
+
+export const appConfig: ApplicationConfig = {
+  providers: [
+    provideHttpClient(withInterceptors([toastcraftHttpErrors()])),
+  ],
+};
+
+// Skip it for one request
+this.http.get(url, { context: new HttpContext().set(SKIP_ERROR_TOAST, true) });`,
+  },
+};
+function highlight(code) {
+  const esc = code.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  return esc.replace(/(\/\/[^\n]*)|('(?:[^'\\\n]|\\.)*'|`[^`]*`)|\b(import|from|export|class|const|async|await|try|catch|return|private|new|if|throw)\b/g,
+    (m, comment, str, kw) => (comment ? `<span class="c">${comment}</span>` : str ? `<span class="s">${str}</span>` : `<span class="k">${kw}</span>`));
+}
+function renderFeatureCode() {
+  document.querySelectorAll('[data-code]').forEach((pre) => { pre.innerHTML = highlight(FEATURE_CODE[pre.dataset.code][state.fw]); });
+}
+
+/* ── Proof chart ── */
+(function renderBars() {
+  const max = Math.max(...SIZES.map((s) => s.gzip));
+  SIZES.forEach((s) => {
+    const li = document.createElement('li');
+    li.className = 'bar';
+    if (s.me) li.dataset.me = '';
+    const detail = `JS ${s.js} KB minified${s.css ? `, CSS ${s.css} KB` : ', no CSS file'}. Brotli ${s.brotli} KB.`;
+    li.innerHTML = `<span class="bar-name">${s.name}</span><span class="bar-track"><span class="bar-fill" style="width:calc((100% - 70px) * ${s.gzip / max})"></span><span class="bar-val">${s.gzip.toFixed(1)} KB</span><button type="button" class="bar-hit" aria-label="${s.name} ${s.v}: ${s.gzip.toFixed(1)} KB gzipped. ${detail}"></button><span class="tip" aria-hidden="true"><b>${s.name} ${s.v}</b><br>${s.gzip.toFixed(1)} KB gzipped<br>${detail}</span></span>`;
+    $('bars').appendChild(li);
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td>${s.name} ${s.v}</td><td>${s.js} KB</td><td>${s.css ? `${s.css} KB` : 'none'}</td><td>${s.gzip.toFixed(1)} KB</td><td>${s.brotli} KB</td>`;
+    $('sizeTable').tBodies[0].appendChild(tr);
+  });
+})();
+
+/* ── Toasts ── */
 function opts() {
   const o = {
     position: state.position, design: state.design, theme: state.theme, animation: state.animation,
@@ -272,32 +749,37 @@ function opts() {
 
 function toastArgs() {
   const extra = {};
-  if ($('description').checked) extra.description = COPY[state.type][1];
+  if ($('description').checked) extra.description = COPY[state.type].desc;
   if ($('actions').checked) extra.actions = state.type === 'error'
     ? [{ label: 'Try again' }, { label: 'Dismiss', variant: 'secondary' }]
     : [{ label: 'Undo' }, { label: 'View', variant: 'secondary' }];
   return extra;
 }
 
-function fire() {
-  const o = opts();
+function configureApp(o) {
   const { duration, ...cfg } = o;
-  toast.configure({ ...cfg, duration: duration || Infinity });
-  const extra = toastArgs();
-  const title = $('title').value || COPY[state.type][0];
-  const call = state.type === 'default' ? toast : toast[state.type];
-  if (state.type === 'loading') {
-    const id = toast.loading(title, extra);
-    setTimeout(() => toast.update(id, { type: 'success', title: 'Upload complete', description: 'report.pdf is ready to share.', duration: duration || 4000 }), 2200);
-  } else call(title, extra);
+  appToast.configure({ ...cfg, duration: duration || Infinity });
 }
 
-function q(s) { return `<span class="s">'${String(s).replace(/'/g, "\\'")}'</span>`; }
+function fire() {
+  const o = opts();
+  configureApp(o);
+  const extra = toastArgs();
+  const title = $('title').value || COPY[state.type].title;
+  if (state.type === 'loading') {
+    const id = appToast.loading(title, extra);
+    setTimeout(() => appToast.update(id, { type: 'success', title: 'Uploaded report.pdf', description: 'It’s ready to share.', duration: o.duration || 4000 }), 2200);
+  } else if (state.type === 'default') appToast(title, extra);
+  else appToast[state.type](title, extra);
+}
+
+/* ── Generated code ── */
+function q(s) { return `<span class="s">'${String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/'/g, "\\'")}'</span>`; }
 function renderCode() {
   const o = opts();
   const cfg = Object.entries(o).filter(([k, v]) => DEFAULTS[k] !== v);
   const extra = toastArgs();
-  const title = $('title').value || COPY[state.type][0];
+  const title = $('title').value || COPY[state.type].title;
   const val = (v) => (typeof v === 'string' ? q(v) : v);
   const parts = [];
   if (extra.description) parts.push(`description: ${q(extra.description)}`);
@@ -307,79 +789,100 @@ function renderCode() {
     ? `${fn}(${q(title)}, {\n${indent(parts.join(',\n'), pad + 2)}\n${' '.repeat(pad)}});`
     : `${fn}(${q(title)});`);
   const method = state.type === 'default' ? 'show' : state.type;
+  // Designs other than minimal are imported, so only the ones you use end up in your bundle
+  const design = o.design && o.design !== 'minimal' ? o.design : null;
+  const entries = cfg.map(([k, v]) => [k, val(v)]);
+  if (design) entries.unshift(['designs', `[${design}]`]);
+  const designImport = (from) => (design ? `<span class="k">import</span> { ${design} } <span class="k">from</span> ${q(from)};\n` : '');
   let s;
-
   if (state.fw === 'angular') {
-    const config = cfg.length ? `{\n${cfg.map(([k, v]) => `      ${k}: ${val(v)}`).join(',\n')},\n    }` : '';
+    const config = entries.length ? `{\n${entries.map(([k, v]) => `      ${k}: ${v}`).join(',\n')},\n    }` : '';
     s = `<span class="c">// app.config.ts</span>\n`
-      + `<span class="k">import</span> { provideToastcraft } <span class="k">from</span> ${q('ngx-toastcraft')};\n\n`
+      + `<span class="k">import</span> { provideToastcraft } <span class="k">from</span> ${q('ngx-toastcraft')};\n`
+      + designImport('ngx-toastcraft/designs') + `\n`
       + `<span class="k">export const</span> appConfig: ApplicationConfig = {\n`
       + `  providers: [\n    <span class="k">provideToastcraft</span>(${config}),\n  ],\n};\n\n`
       + `<span class="c">// any component or service</span>\n`
       + `<span class="k">import</span> { ToastService } <span class="k">from</span> ${q('ngx-toastcraft')};\n\n`
-      + `<span class="k">export class</span> ProfileComponent {\n`
+      + `<span class="k">export class</span> FilesComponent {\n`
       + `  <span class="k">private</span> toast = inject(ToastService);\n\n`
       + `  save() {\n    ${call(`this.toast.<span class="k">${method}</span>`, 4)}\n  }\n}`;
-    $('codeSub').textContent = 'Angular code. Updates as you change the options.';
+    $('codeSub').textContent = 'Angular code matching the options above.';
   } else {
-    s = `<span class="k">import</span> { toast } <span class="k">from</span> ${q('toastcraft')};\n\n`;
-    if (cfg.length) {
-      s += `toast.<span class="k">configure</span>({\n` + cfg.map(([k, v]) => `  ${k}: ${val(v)}`).join(',\n') + `\n});\n\n`;
-    } else s += `<span class="c">// Using the default configuration</span>\n`;
+    s = `<span class="k">import</span> { toast } <span class="k">from</span> ${q('toastcraft')};\n` + designImport('toastcraft/designs') + `\n`;
+    if (entries.length) s += `toast.<span class="k">configure</span>({\n` + entries.map(([k, v]) => `  ${k}: ${v}`).join(',\n') + `\n});\n\n`;
+    else s += `<span class="c">// Using the default settings</span>\n`;
     s += call(state.type === 'default' ? 'toast' : `toast.${state.type}`, 0);
-    $('codeSub').textContent = 'Updates as you change the options.';
+    $('codeSub').textContent = 'JavaScript matching the options above.';
   }
   $('code').innerHTML = s;
 }
 
+/* ── Keep everything in step ── */
+function resolvedTheme() {
+  return state.theme === 'auto' ? (darkQuery.matches ? 'dark' : 'light') : state.theme;
+}
 function sync() {
   const mark = (sel, v) => document.querySelectorAll(sel).forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.v === v)));
-  mark('#types button', state.type); mark('#themes button', state.theme); mark('#anims button', state.animation);
-  mark('#pos button', state.position); mark('.tile', state.design);
+  mark('#types button', state.type); mark('#themes button', state.theme); mark('#anims button', state.animation); mark('#pos button', state.position);
+  document.querySelectorAll('.spec').forEach((s) => s.setAttribute('aria-current', String(s.dataset.d === state.design)));
+  $('design').value = state.design;
   document.querySelectorAll('[data-fw]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.fw === state.fw)));
+  // The theme option themes the example app (and the page, so the gallery matches)
+  app.dataset.theme = resolvedTheme();
+  app.dataset.d = state.design;
+  document.documentElement.dataset.theme = state.theme === 'auto' ? '' : state.theme;
+  $('appBtn').textContent = COPY[state.type].action;
   $('installCmd').textContent = INSTALL[state.fw];
   $('fwNote').hidden = state.fw !== 'angular';
-  const link = LINKS[state.fw];
-  $('npmLink').href = link.npm;
-  $('docsLink').href = link.docs;
-  const d = +$('dur').value; $('durOut').textContent = d === 0 ? 'until dismissed' : `${(d / 1000).toFixed(1)} s`;
-  renderPreviews(); renderCode();
+  $('npmLink').href = LINKS[state.fw].npm;
+  $('docsLink').href = LINKS[state.fw].docs;
+  const d = +$('dur').value; $('durOut').textContent = d === 0 ? 'until closed' : `${(d / 1000).toFixed(1)} s`;
+  configureApp(opts());
+  minis.forEach(({ el, t }) => {
+    el.dataset.theme = resolvedTheme();
+    el.dataset.d = state.design;
+    t.configure({ design: state.design, theme: state.theme, animation: state.animation, progress: $('progress').checked });
+  });
+  renderPreviews(); renderCode(); renderFeatureCode();
 }
+
+document.querySelectorAll('[data-fw]').forEach((b) => b.addEventListener('click', () => {
+  state.fw = b.dataset.fw;
+  try { localStorage.setItem('toastcraft-fw', state.fw); } catch {}
+  sync();
+}));
+document.querySelectorAll('#controls input').forEach((i) => i.addEventListener('input', () => (i.id === 'dur' ? sync() : renderCode())));
+darkQuery.addEventListener('change', sync);
+$('show').addEventListener('click', fire);
+$('appBtn').addEventListener('click', fire);
+$('clear').addEventListener('click', () => appToast.dismiss());
+$('promise').addEventListener('click', () => {
+  configureApp(opts());
+  const fail = Math.random() < 0.3;
+  appToast.promise(new Promise((res, rej) => setTimeout(() => (fail ? rej(new Error('timeout')) : res(3)), 1800)), {
+    loading: { title: 'Uploading 3 files', description: 'Sending them to Shared with me.' },
+    success: (n) => ({ title: `Uploaded ${n} files`, description: 'Everyone in the folder can see them.' }),
+    error: { title: 'Upload failed', description: 'The server took too long to respond. Try again.' },
+  }).catch(() => {});
+});
+const copy = async (btn, text, label) => {
+  try { await navigator.clipboard.writeText(text); btn.textContent = 'Copied'; }
+  catch { btn.textContent = 'Copy failed'; }
+  setTimeout(() => (btn.textContent = label), 1500);
+};
+$('copyCode').addEventListener('click', (e) => copy(e.currentTarget, $('code').textContent, 'Copy code'));
+$('copyInstall').addEventListener('click', (e) => copy(e.currentTarget, INSTALL[state.fw], 'Copy'));
 
 fetch('https://toastcraft.goatcounter.com/counter/TOTAL.json')
   .then((r) => (r.ok ? r.json() : null))
-  .then((d) => {
-    if (!d) return;
-    const el = document.getElementById('visits');
-    el.textContent = `${d.count} visits`;
-    el.hidden = false;
-  })
+  .then((d) => { if (d) { $('visits').textContent = `${d.count} visits`; $('visits').hidden = false; } })
   .catch(() => {});
 
-document.querySelectorAll('aside input').forEach((i) => i.addEventListener('input', () => { if (i.id === 'dur') sync(); else renderCode(); }));
-$('show').addEventListener('click', fire);
-$('clear').addEventListener('click', () => toast.dismiss());
-$('promise').addEventListener('click', () => {
-  const { duration, ...cfg } = opts();
-  toast.configure(cfg);
-  const fail = Math.random() < 0.3;
-  toast.promise(new Promise((res, rej) => setTimeout(() => (fail ? rej(new Error('timeout')) : res(3)), 1800)), {
-    loading: { title: 'Publishing 3 posts', description: 'Sending to your scheduled channels.' },
-    success: (n) => ({ title: `Published ${n} posts`, description: 'They are now live.' }),
-    error: { title: 'Publishing failed', description: 'The server took too long to respond. Try again.' },
-  }).catch(() => {});
-});
-$('copyCode').addEventListener('click', async (e) => {
-  try { await navigator.clipboard.writeText($('code').textContent); e.target.textContent = 'Copied'; }
-  catch { e.target.textContent = 'Copy failed'; }
-  setTimeout(() => (e.target.textContent = 'Copy code'), 1500);
-});
-$('copyInstall').addEventListener('click', async (e) => {
-  try { await navigator.clipboard.writeText(INSTALL[state.fw]); e.target.textContent = 'Copied'; }
-  catch { e.target.textContent = 'Copy failed'; }
-  setTimeout(() => (e.target.textContent = 'Copy'), 1500);
-});
+$('title').value = COPY[state.type].title;
 sync();
+// One toast on arrival, so the app shows what the page is for
+setTimeout(fire, reduceMotion.matches ? 0 : 700);
 </script>
 </body>
 </html>

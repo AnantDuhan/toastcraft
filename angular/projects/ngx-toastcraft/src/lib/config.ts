@@ -8,10 +8,14 @@ export const TOASTCRAFT_CONFIG = new InjectionToken<ToasterConfig>('TOASTCRAFT_C
  * Configure toastcraft for the application.
  *
  * ```ts
+ * import { glass } from 'ngx-toastcraft/designs';
+ *
  * bootstrapApplication(AppComponent, {
- *   providers: [provideToastcraft({ design: 'glass', position: 'bottom-right' })],
+ *   providers: [provideToastcraft({ designs: [glass], design: 'glass', position: 'bottom-right' })],
  * });
  * ```
+ *
+ * `minimal` is always included. Load other designs from 'ngx-toastcraft/designs' with `designs`.
  *
  * Optional: `ToastService` works without it, using toastcraft's defaults.
  */

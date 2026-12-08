@@ -29,8 +29,18 @@ export type BuiltInDesign =
   /** Layout only, no visual styling. Bring your own CSS / Tailwind via `classNames`. */
   | 'none';
 
-/** Any built-in design, or the name of one you registered with `registerDesign`. */
+/**
+ * Any built-in design, or the name of one you registered with `registerDesign`. Built-in designs
+ * other than `minimal` must be loaded first: pass them in `designs`, from 'toastcraft/designs'.
+ */
 export type DesignName = BuiltInDesign | (string & {});
+
+/** A design to load, such as `glass` from 'toastcraft/designs'. */
+export interface Design {
+  name: string;
+  /** Scoped CSS for `.tc-toast[data-design="<name>"]`. */
+  css: string;
+}
 
 export type Animation = 'slide' | 'fade' | 'pop' | 'bounce' | 'flip' | 'none';
 
@@ -111,7 +121,10 @@ export interface ToastOptions {
   classNames?: Partial<ToastClassNames>;
   /** Inline styles / CSS custom properties applied to the toast element, e.g. `{ '--tc-bg': '#000' }`. */
   style?: Record<string, string>;
-  /** Override screen-reader politeness. Errors default to 'assertive', everything else to 'polite'. */
+  /**
+   * How screen readers announce this toast. Errors default to 'assertive' (interrupts), everything
+   * else to 'polite' (waits for a pause). 'off' shows the toast without announcing it.
+   */
   ariaLive?: 'polite' | 'assertive' | 'off';
   onShow?: (ctx: ToastContext) => void;
   onDismiss?: (ctx: ToastContext, reason: DismissReason) => void;
@@ -165,8 +178,22 @@ export interface ToasterConfig {
   nonce?: string;
   /** Accessible name of each toast region. */
   ariaLabel?: string;
+  /**
+   * Designs to load, imported from 'toastcraft/designs'. Only the designs you load end up in your
+   * bundle. `minimal` is always included.
+   *
+   *   import { glass, neon } from 'toastcraft/designs';
+   *   createToaster({ designs: [glass, neon], design: 'glass' });
+   */
+  designs?: Design[];
   /** Dismiss the most recent toast with Escape when focus is inside a toast. */
   closeOnEscape?: boolean;
+  /**
+   * Keyboard shortcut that moves focus to the newest toast, so keyboard and screen-reader users can
+   * reach its actions before it closes. Focusing a toast pauses its timer. Default 'Alt+T'.
+   * Set to false to turn it off.
+   */
+  hotkey?: string | false;
   /** Per-type default options, e.g. `{ error: { duration: 8000, design: 'brutalist' } }`. */
   typeDefaults?: Partial<Record<ToastType, ToastOptions>>;
   /** Defaults merged into every toast. */

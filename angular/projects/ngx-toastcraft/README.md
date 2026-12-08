@@ -4,6 +4,9 @@ Angular toast notifications with **15 built-in designs**: glass, neon, brutalist
 
 Works with **Angular 18 to 22**, with or without zone.js. No CSS import and no `@angular/animations` needed.
 
+- **Small:** adds 11.0 KB gzipped to an Angular build, 40% less than ngx-toastr and 56% less than ngx-sonner. [How it was measured](https://github.com/AnantDuhan/toastcraft#bundle-size)
+- **Accessible:** 0 axe violations across every design in light and dark mode, screen-reader announcements and an <kbd>Alt</kbd>+<kbd>T</kbd> shortcut to reach toasts. [Full audit](https://github.com/AnantDuhan/toastcraft/blob/main/ACCESSIBILITY.md)
+
 **[Try every design in the playground](https://toastcraft.netlify.app/)**
 
 ## Setup
@@ -12,7 +15,7 @@ Works with **Angular 18 to 22**, with or without zone.js. No CSS import and no `
 ng add ngx-toastcraft
 ```
 
-That's it. `ng add` installs the package, asks which design and position you'd like, and adds `provideToastcraft()` to your app. It works with standalone apps and with `NgModule` apps.
+That's it. `ng add` installs the package, asks which design and position you'd like, and adds `provideToastcraft()` to your app, with an import for the design you picked. It works with standalone apps and with `NgModule` apps.
 
 To choose without the prompts:
 
@@ -31,13 +34,29 @@ npm i ngx-toastcraft
 ```ts
 // app.config.ts
 import { provideToastcraft } from 'ngx-toastcraft';
+import { glass } from 'ngx-toastcraft/designs';
 
 export const appConfig: ApplicationConfig = {
-  providers: [provideToastcraft({ design: 'glass', position: 'bottom-right' })],
+  providers: [provideToastcraft({ designs: [glass], design: 'glass', position: 'bottom-right' })],
 };
 ```
 
 `provideToastcraft()` is optional. Without it, toasts use the defaults (`minimal`, top right).
+
+## Designs
+
+`minimal` is the default and always included. Every other design is imported from `ngx-toastcraft/designs` and passed in `designs`, so only the ones you use end up in your bundle. Each adds 0.1 to 0.5 KB gzipped.
+
+```ts
+import { brutalist, glass } from 'ngx-toastcraft/designs';
+
+provideToastcraft({ designs: [glass, brutalist], design: 'glass' });
+
+// later, for one toast
+this.toast.error('Payment failed', { design: 'brutalist' });
+```
+
+Available: `pastel`, `glass`, `neon`, `brutalist`, `material`, `island`, `terminal`, `classic`, `gradient`, `outline`, `paper`, `neumorphic`, `stripe` and `editorial`, or `allDesigns` for all of them. If a toast asks for a design that isn't loaded, it still shows, with the plain base style, and the console says which import to add.
 
 ## Showing toasts
 
@@ -181,7 +200,7 @@ toastcraftHttpErrors({
   skip: (error, req) => error.status === 404 && req.url.includes('/search'),
   // Your auth flow handles 401s, so return null to show nothing for them
   message: (error) => (error.status === 401 ? null : defaultHttpErrorMessage(error)),
-  options: { design: 'brutalist', duration: 8000 },
+  options: { design: 'brutalist', duration: 8000 }, // load brutalist in provideToastcraft({ designs })
 });
 ```
 
@@ -222,6 +241,15 @@ export class InboxComponent {
 ```
 
 Component and template toasts aren't affected. They're attached to the application, so their own `(click)` bindings and signals update as usual. `active()` is a signal too, so it works the same way in both kinds of app.
+
+## Accessibility
+
+- Screen readers announce each toast once. Errors interrupt; everything else waits. Set `ariaLive: 'off'` to show a toast silently.
+- <kbd>Alt</kbd>+<kbd>T</kbd> moves keyboard focus to the newest toast, which pauses it so there's time to act. Change it with `provideToastcraft({ hotkey: 'Ctrl+Shift+N' })`, or turn it off with `hotkey: false`.
+- <kbd>Escape</kbd> closes the focused toast, and focus goes back to where it was.
+- `prefers-reduced-motion` is respected.
+
+Test results, fixes and known limits: [ACCESSIBILITY.md](https://github.com/AnantDuhan/toastcraft/blob/main/ACCESSIBILITY.md).
 
 ## SSR
 

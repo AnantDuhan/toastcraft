@@ -1,0 +1,56 @@
+{
+  "date": "2026-12-03",
+  "angular": "22.3.0",
+  "toastcraft": "0.3.0",
+  "source": "this repo",
+  "baseline": {
+    "js": {
+      "min": 95178,
+      "gzip": 31733,
+      "brotli": 28646
+    },
+    "css": {
+      "min": 0,
+      "gzip": 20,
+      "brotli": 1
+    }
+  },
+  "rows": [
+    {
+      "name": "ngx-toastcraft",
+      "version": "0.4.0",
+      "js": 34460,
+      "css": 0,
+      "gzip": 11303,
+      "brotli": 9998,
+      "shows": "yes"
+    },
+    {
+      "name": "ngx-toastr",
+      "version": "20.0.5",
+      "js": 53369,
+      "css": 5375,
+      "gzip": 18805,
+      "brotli": 16428,
+      "shows": "yes"
+    },
+    {
+      "name": "ngx-sonner",
+      "version": "3.1.0",
+      "js": 89069,
+      "css": 0,
+      "gzip": 25782,
+      "brotli": 22560,
+      "shows": "yes"
+    },
+    {
+      "name": "@ngxpert/hot-toast",
+      "version": "7.0.0",
+      "js": 98433,
+      "css": 18866,
+      "gzip": 31938,
+      "brotli": 27653,
+      "shows": "yes"
+    }
+  ]
+}

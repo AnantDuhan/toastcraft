@@ -1,0 +1,13 @@
+{
+  "name": "toastcraft-a11y-audit",
+  "private": true,
+  "description": "Automated accessibility checks for toastcraft in Chromium. See ../../ACCESSIBILITY.md.",
+  "scripts": {
+    "audit": "node axe-matrix.cjs && node contrast-pixels.cjs && node behavior.cjs && node spoken.cjs"
+  },
+  "devDependencies": {
+    "axe-core": "4.14.1",
+    "playwright": "1.63.0",
+    "pngjs": "7.0.0"
+  }
+}

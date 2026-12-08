@@ -5,10 +5,30 @@ All notable changes to `ngx-toastcraft` are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project follows [Semantic Versioning](https://semver.org/).
 
-## [0.4.0] - 2026-12-01
+## [0.4.0] - 2026-12-03
+
+Requires toastcraft 0.3.0, which splits out the designs and fixes everything an accessibility audit found. See [ACCESSIBILITY.md](https://github.com/AnantDuhan/toastcraft/blob/main/ACCESSIBILITY.md).
+
+### Breaking changes
+
+- **Designs other than `minimal` must be imported** from the new `ngx-toastcraft/designs` entry and passed in `designs`. An app now ships only the designs it uses: ngx-toastcraft adds 11.0 KB gzipped to an Angular build, down from 12.7 KB.
+
+  ```ts
+  // Before
+  provideToastcraft({ design: 'glass' });
+
+  // After
+  import { glass } from 'ngx-toastcraft/designs';
+  provideToastcraft({ designs: [glass], design: 'glass' });
+  ```
+
+- **Toasts are no longer live regions** (`role="status"` or `role="alert"`). Screen readers are told about them through a hidden live region instead. Tests that find toasts with `getByRole('status')` or `getByRole('alert')` need another query, such as `getByText()`.
 
 ### Added
 
+- `ngx-toastcraft/designs`: every design except `minimal`, and `allDesigns`.
+- `ng add` imports the design you pick, so only that design ends up in your bundle.
+- From toastcraft 0.3.0: an <kbd>Alt</kbd>+<kbd>T</kbd> shortcut to reach the newest toast (`hotkey` option), reliable screen-reader announcements, focus that returns where it was when a toast closes, and WCAG AA contrast in every design.
 - `ng generate ngx-toastcraft:migrate`: moves an app from ngx-toastr to ngx-toastcraft automatically.
   - Rewrites `toastr.success(message, title)` calls to `toast.success(title, { description: message })`, and does the same for `error`, `warning`, `info` and `show`, with the toast type from `show()`.
   - Converts `provideToastr()` and `ToastrModule.forRoot()` to `provideToastcraft()`, mapping every option. If `ng add` already added a `provideToastcraft()`, the two are merged into one.

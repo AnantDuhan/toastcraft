@@ -3,7 +3,8 @@ import { defineConfig } from 'tsdown';
 export default defineConfig([
   {
     // npm package: ESM + CommonJS with bundled type definitions
-    entry: { index: 'src/index.ts' },
+    // `designs` is a separate entry so apps only bundle the designs they import
+    entry: { index: 'src/index.ts', designs: 'src/designs/index.ts' },
     format: ['esm', 'cjs'],
     dts: true,
     clean: true,
@@ -14,7 +15,8 @@ export default defineConfig([
   },
   {
     // <script> tag build: exposes window.Toastcraft
-    entry: { toastcraft: 'src/index.ts' },
+    // Every design included: script-tag users can't import them one by one
+    entry: { toastcraft: 'src/global.ts' },
     format: 'iife',
     globalName: 'Toastcraft',
     minify: true,

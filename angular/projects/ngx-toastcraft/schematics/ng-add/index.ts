@@ -32,9 +32,15 @@ export function ngAdd(options: NgAddOptions): Rule {
       return;
     }
 
+    const design = options.design && options.design !== DEFAULTS.design ? options.design : undefined;
     const config = configText(options);
     return chain([
-      addRootProvider(projectName, ({ code, external }) => code`${external('provideToastcraft', 'ngx-toastcraft')}(${config})`),
+      addRootProvider(projectName, ({ code, external }) =>
+        design
+          ? // Designs other than minimal are imported, so only the one you pick ends up in your bundle
+            code`${external('provideToastcraft', 'ngx-toastcraft')}({ designs: [${external(design, 'ngx-toastcraft/designs')}], ${config} })`
+          : code`${external('provideToastcraft', 'ngx-toastcraft')}(${config ? `{ ${config} }` : ''})`,
+      ),
       () => logNextSteps(context, projectName),
     ]);
   };
@@ -45,7 +51,7 @@ function configText(options: NgAddOptions): string {
   const entries: string[] = [];
   if (options.design && options.design !== DEFAULTS.design) entries.push(`design: '${options.design}'`);
   if (options.position && options.position !== DEFAULTS.position) entries.push(`position: '${options.position}'`);
-  return entries.length ? `{ ${entries.join(', ')} }` : '';
+  return entries.join(', ');
 }
 
 function alreadySetUp(tree: Tree, sourceRoot: string): boolean {
