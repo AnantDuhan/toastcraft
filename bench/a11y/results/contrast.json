@@ -525,8 +525,8 @@
     "type": "info",
     "cls": "tc-title",
     "text": "info title",
-    "p5": 17.52,
-    "min": 17.52,
+    "p5": 17.41,
+    "min": 17.41,
     "need": 4.5
   },
   {
@@ -565,8 +565,8 @@
     "type": "warning",
     "cls": "tc-title",
     "text": "warning title",
-    "p5": 17.52,
-    "min": 17.52,
+    "p5": 17.41,
+    "min": 17.41,
     "need": 4.5
   },
   {
@@ -605,8 +605,8 @@
     "type": "error",
     "cls": "tc-title",
     "text": "error title",
-    "p5": 17.52,
-    "min": 17.52,
+    "p5": 17.41,
+    "min": 17.41,
     "need": 4.5
   },
   {
@@ -645,8 +645,8 @@
     "type": "success",
     "cls": "tc-title",
     "text": "success title",
-    "p5": 17.52,
-    "min": 17.52,
+    "p5": 17.41,
+    "min": 17.41,
     "need": 4.5
   },
   {
@@ -685,8 +685,8 @@
     "type": "default",
     "cls": "tc-title",
     "text": "default title",
-    "p5": 17.52,
-    "min": 17.52,
+    "p5": 17.41,
+    "min": 17.41,
     "need": 4.5
   },
   {
@@ -2175,8 +2175,8 @@
     "type": "loading",
     "cls": "tc-desc",
     "text": "A description for the loading ",
-    "p5": 6.23,
-    "min": 6.12,
+    "p5": 6.26,
+    "min": 6.15,
     "need": 4.5
   },
   {
@@ -2195,8 +2195,8 @@
     "type": "loading",
     "cls": "tc-action",
     "text": "Dismiss",
-    "p5": 9,
-    "min": 8.95,
+    "p5": 8.89,
+    "min": 8.84,
     "need": 4.5
   },
   {
@@ -2215,8 +2215,8 @@
     "type": "info",
     "cls": "tc-desc",
     "text": "A description for the info toa",
-    "p5": 6.66,
-    "min": 6.57,
+    "p5": 6.68,
+    "min": 6.59,
     "need": 4.5
   },
   {
@@ -2235,8 +2235,8 @@
     "type": "info",
     "cls": "tc-action",
     "text": "Dismiss",
-    "p5": 9.43,
-    "min": 9.37,
+    "p5": 9.36,
+    "min": 9.3,
     "need": 4.5
   },
   {
@@ -2275,8 +2275,8 @@
     "type": "warning",
     "cls": "tc-action",
     "text": "Dismiss",
-    "p5": 7.19,
-    "min": 7.19,
+    "p5": 7.14,
+    "min": 7.14,
     "need": 4.5
   },
   {
@@ -2315,8 +2315,8 @@
     "type": "error",
     "cls": "tc-action",
     "text": "Dismiss",
-    "p5": 9.11,
-    "min": 9.1,
+    "p5": 9.02,
+    "min": 9,
     "need": 4.5
   },
   {
@@ -2336,7 +2336,7 @@
     "cls": "tc-desc",
     "text": "A description for the success ",
     "p5": 4.72,
-    "min": 4.66,
+    "min": 4.68,
     "need": 4.5
   },
   {
@@ -2355,8 +2355,8 @@
     "type": "success",
     "cls": "tc-action",
     "text": "Dismiss",
-    "p5": 6.93,
-    "min": 6.9,
+    "p5": 6.91,
+    "min": 6.87,
     "need": 4.5
   },
   {
@@ -2375,7 +2375,7 @@
     "type": "default",
     "cls": "tc-desc",
     "text": "A description for the default ",
-    "p5": 7.95,
+    "p5": 8.01,
     "min": 7.83,
     "need": 4.5
   },
@@ -2395,7 +2395,7 @@
     "type": "default",
     "cls": "tc-action",
     "text": "Dismiss",
-    "p5": 11.25,
+    "p5": 11.11,
     "min": 11.11,
     "need": 4.5
   },
@@ -4125,8 +4125,8 @@
     "type": "info",
     "cls": "tc-title",
     "text": "info title",
-    "p5": 17.1,
-    "min": 17.1,
+    "p5": 16.93,
+    "min": 16.93,
     "need": 4.5
   },
   {
@@ -4165,8 +4165,8 @@
     "type": "warning",
     "cls": "tc-title",
     "text": "warning title",
-    "p5": 17.1,
-    "min": 17.1,
+    "p5": 16.93,
+    "min": 16.93,
     "need": 4.5
   },
   {
@@ -4205,8 +4205,8 @@
     "type": "error",
     "cls": "tc-title",
     "text": "error title",
-    "p5": 17.1,
-    "min": 17.1,
+    "p5": 16.93,
+    "min": 16.93,
     "need": 4.5
   },
   {
@@ -4245,8 +4245,8 @@
     "type": "success",
     "cls": "tc-title",
     "text": "success title",
-    "p5": 17.1,
-    "min": 17.1,
+    "p5": 16.93,
+    "min": 16.93,
     "need": 4.5
   },
   {
@@ -4285,8 +4285,8 @@
     "type": "default",
     "cls": "tc-title",
     "text": "default title",
-    "p5": 17.1,
-    "min": 17.1,
+    "p5": 16.93,
+    "min": 16.93,
     "need": 4.5
   },
   {
@@ -5775,8 +5775,8 @@
     "type": "loading",
     "cls": "tc-desc",
     "text": "A description for the loading ",
-    "p5": 5.7,
-    "min": 5.57,
+    "p5": 5.74,
+    "min": 5.6,
     "need": 4.5
   },
   {
@@ -5795,8 +5795,8 @@
     "type": "loading",
     "cls": "tc-action",
     "text": "Dismiss",
-    "p5": 8.51,
-    "min": 8.44,
+    "p5": 8.45,
+    "min": 8.4,
     "need": 4.5
   },
   {
@@ -5815,8 +5815,8 @@
     "type": "info",
     "cls": "tc-desc",
     "text": "A description for the info toa",
-    "p5": 5.85,
-    "min": 5.75,
+    "p5": 5.88,
+    "min": 5.77,
     "need": 4.5
   },
   {
@@ -5855,7 +5855,7 @@
     "type": "warning",
     "cls": "tc-desc",
     "text": "A description for the warning ",
-    "p5": 4.66,
+    "p5": 4.68,
     "min": 4.57,
     "need": 4.5
   },
@@ -5875,8 +5875,8 @@
     "type": "warning",
     "cls": "tc-action",
     "text": "Dismiss",
-    "p5": 6.99,
-    "min": 6.94,
+    "p5": 6.97,
+    "min": 6.89,
     "need": 4.5
   },
   {
@@ -5895,8 +5895,8 @@
     "type": "error",
     "cls": "tc-desc",
     "text": "A description for the error to",
-    "p5": 6,
-    "min": 5.86,
+    "p5": 6.01,
+    "min": 5.91,
     "need": 4.5
   },
   {
@@ -5915,8 +5915,8 @@
     "type": "error",
     "cls": "tc-action",
     "text": "Dismiss",
-    "p5": 8.9,
-    "min": 8.82,
+    "p5": 8.82,
+    "min": 8.76,
     "need": 4.5
   },
   {
@@ -5935,8 +5935,8 @@
     "type": "success",
     "cls": "tc-desc",
     "text": "A description for the success ",
-    "p5": 5.28,
-    "min": 5.17,
+    "p5": 5.31,
+    "min": 5.21,
     "need": 4.5
   },
   {
@@ -5955,8 +5955,8 @@
     "type": "success",
     "cls": "tc-action",
     "text": "Dismiss",
-    "p5": 7.97,
-    "min": 7.92,
+    "p5": 7.95,
+    "min": 7.9,
     "need": 4.5
   },
   {
@@ -5975,8 +5975,8 @@
     "type": "default",
     "cls": "tc-desc",
     "text": "A description for the default ",
-    "p5": 5.72,
-    "min": 5.6,
+    "p5": 5.75,
+    "min": 5.64,
     "need": 4.5
   },
   {
@@ -5995,7 +5995,7 @@
     "type": "default",
     "cls": "tc-action",
     "text": "Dismiss",
-    "p5": 8.49,
+    "p5": 8.45,
     "min": 8.4,
     "need": 4.5
   },
